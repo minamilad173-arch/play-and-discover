@@ -1,0 +1,16 @@
+{
+  "name": "play-and-discover",
+  "version": "4.0.0",
+  "description": "العب واكتشف | PLAY & DISCOVER — منصة تعليمية تفاعلية لعلماء مناهج العلوم المصرية 2026/2027 (PWA + Capacitor Android Ready)",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build.mjs",
+    "build:css": "tailwindcss -i ./css/input.css -o ./css/tailwind.css --minify",
+    "check": "for f in data/*.js js/*.js sw.js; do node --check \"$f\" || exit 1; done",
+    "cap:sync": "npm run build && npx cap sync android"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

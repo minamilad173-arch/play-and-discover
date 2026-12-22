@@ -1,0 +1,33 @@
+{
+  "name": "العب واكتشف – Play & Discover | منصة علماء العلوم",
+  "short_name": "العب واكتشف",
+  "description": "منصة تعليمية تفاعلية لعلماء مناهج العلوم المصرية 2026/2027 (الرابع الابتدائي – الثالث الإعدادي)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F6FAFD",
+  "theme_color": "#0F294A",
+  "categories": ["education", "kids", "science"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

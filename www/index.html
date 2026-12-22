@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F294A" />
+  <meta name="description" content="منصة العب واكتشف التعليمية التفاعلية لعلماء مناهج العلوم المصرية 2026/2027 (الرابع الابتدائي – الثالث الإعدادي)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>العب واكتشف | PLAY &amp; DISCOVER — منصة علماء العلوم</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Optional Online Arabic Typography Enhancement (graceful offline fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Noto+Kufi+Arabic:wght@600;700;800;900&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- 100% Offline Local Compiled Tailwind + Design System CSS -->
+  <link rel="stylesheet" href="./css/tailwind.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="bg-[#F6FAFD] text-[#0F294A] min-h-screen flex flex-col">
+  <!-- Confetti Layer -->
+  <canvas id="confettiCanvas" class="hidden" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden transition-all duration-300 max-w-[92vw]" role="status" aria-live="polite">
+    <div class="bg-[#0F294A] text-white px-5 py-3 rounded-2xl shadow-2xl border border-emerald-400/40 flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <!-- Offline Status Banner -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-[#0F294A] text-xs font-extrabold text-center py-1.5 px-4 shadow-sm">
+    أنت تعمل الآن دون اتصال بالإنترنت — جميع المعامل التفاعلية، الألعاب، التحديات، والاختبارات تعمل محليًا بكفاءة، بينما تتطلب فيديوهات YouTube اتصالًا.
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#0F294A]/95 backdrop-blur-md text-white border-b border-white/10 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
+      <!-- Brand -->
+      <button id="homeLogoBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-right group focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#0D9488] border-2 border-[#F59E0B] shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
+            <g class="orbit-spin">
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#F59E0B" stroke-width="3" transform="rotate(30 32 32)"/>
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#A7F3D0" stroke-width="3" transform="rotate(-30 32 32)"/>
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#FFFFFF" stroke-width="2.5" transform="rotate(90 32 32)"/>
+            </g>
+            <circle cx="32" cy="32" r="6.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-heading font-black text-base sm:text-lg tracking-tight leading-none">العب واكتشف</span>
+            <span class="hidden sm:inline-block text-[10px] font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 px-2 py-0.5 rounded-full font-latin">PLAY &amp; DISCOVER</span>
+          </div>
+          <p class="text-[11px] text-amber-200/90 font-bold mt-0.5">كل اكتشاف عظيم بدأ بسؤال!</p>
+        </div>
+      </button>
+
+      <!-- Quick HUD & Navigation Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Points & Unlocked Pill -->
+        <div class="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs font-extrabold shadow-inner" title="نقاطك والعلماء المكتشفون">
+          <span class="flex items-center gap-1 text-[#FBBF24]">
+            <span aria-hidden="true">⭐</span>
+            <span id="hudPoints" class="font-latin">0</span>
+          </span>
+          <span class="text-white/30">|</span>
+          <span class="flex items-center gap-1 text-emerald-300">
+            <span aria-hidden="true">🔬</span>
+            <span id="hudUnlocked" class="font-latin">0/28</span>
+          </span>
+        </div>
+
+        <button id="openGamesHubBtn" type="button" class="hidden md:flex btn-3d btn-3d-gold px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm items-center gap-1.5" title="ساحة الألعاب">
+          <span aria-hidden="true">🎮</span>
+          <span>ساحة الألعاب</span>
+        </button>
+
+        <button id="openAssessNavBtn" type="button" class="hidden md:flex btn-3d btn-3d-emerald px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm items-center gap-1.5" title="التقييمات والشارات">
+          <span aria-hidden="true">📊</span>
+          <span>التقييمات</span>
+        </button>
+
+        <button id="openMapNavBtn" type="button" class="hidden lg:flex px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-100 font-bold text-xs transition items-center gap-1" title="خريطة اكتشافاتي">
+          <span aria-hidden="true">🗺️</span>
+          <span>خريطتي</span>
+        </button>
+
+        <button id="openDemoNavBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-xs transition flex items-center gap-1" title="وضع العرض للجنة (Demo Mode)">
+          <span aria-hidden="true">🎤</span>
+          <span class="hidden lg:inline">وضع العرض</span>
+        </button>
+
+        <button id="openAboutNavBtn" type="button" class="hidden xl:flex px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-xs transition items-center gap-1" title="عن المشروع">
+          <span aria-hidden="true">ℹ️</span>
+          <span>عن المشروع</span>
+        </button>
+
+        <button id="pwaInstallBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs transition flex items-center gap-1 shadow-sm" title="تثبيت التطبيق على جهازك">
+          <span aria-hidden="true">📲</span>
+          <span class="hidden sm:inline">تثبيت</span>
+        </button>
+
+        <button id="toggleSfxBtn" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-base transition" title="تشغيل أو كتم المؤثرات الصوتية" aria-label="تشغيل أو كتم المؤثرات الصوتية">
+          <span id="sfxIcon">🔔</span>
+        </button>
+
+        <button id="openTeacherNavBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-xs transition flex items-center gap-1.5" title="لوحة المعلم والإدارة">
+          <span aria-hidden="true">🔐</span>
+          <span class="hidden sm:inline">لوحة المعلم</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Breadcrumb Bar -->
+    <nav id="breadcrumbBar" aria-label="مسار التنقل" class="hidden bg-[#14375E] border-t border-white/10 px-4 py-1.5 text-xs text-slate-200">
+      <div id="breadcrumbInner" class="max-w-7xl mx-auto flex items-center gap-1 flex-wrap"></div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+
+  <!-- Footer -->
+  <footer class="bg-[#0F294A] text-slate-300 border-t border-white/10 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-center sm:text-right">
+      <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+        <span class="text-[#F59E0B] font-black">العب واكتشف | PLAY &amp; DISCOVER</span>
+        <span class="text-white/30">•</span>
+        <span>فريق «فكرة × علم» — مناهج العلوم المصرية 2026/2027</span>
+      </div>
+      <div class="text-slate-400">تطبيق ويب تقدمي (PWA) يعمل دون اتصال ومُهيّأ لـ Android Capacitor</div>
+    </div>
+  </footer>
+
+  <!-- Mobile App-Like Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" aria-label="التنقل السريع للهاتف" class="mobile-bottom-nav md:hidden grid grid-cols-5 px-2 py-1 no-print">
+    <button type="button" data-mnav="stages" class="mobile-nav-item active"><span class="text-lg leading-none">🏠</span><span>الرئيسية</span></button>
+    <button type="button" data-mnav="randomChallenge" class="mobile-nav-item"><span class="text-lg leading-none">🎲</span><span>التحدّي</span></button>
+    <button type="button" data-mnav="games" class="mobile-nav-item"><span class="text-lg leading-none">🎮</span><span>الألعاب</span></button>
+    <button type="button" data-mnav="map" class="mobile-nav-item"><span class="text-lg leading-none">🗺️</span><span>خريطتي</span></button>
+    <button type="button" data-mnav="assessments" class="mobile-nav-item"><span class="text-lg leading-none">📊</span><span>تقييماتي</span></button>
+  </nav>
+
+  <!-- Floating Committee Demo Mode Bar Mount -->
+  <div id="demoBarMount"></div>
+
+  <!-- Modal 1: Student Onboarding & Profile Editor (Name + Stage + Grade) -->
+  <div id="studentNameModal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="studentNameModalTitle">
+    <div class="bg-white rounded-3xl max-w-lg w-full my-auto shadow-2xl border-2 border-[#10B981]/50 overflow-hidden pop-in">
+      <div class="hero-arena text-white p-5 sm:p-6 text-center relative">
+        <button id="closeNameModalBtn" type="button" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="إغلاق">✕</button>
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#F59E0B] to-amber-400 text-[#0F294A] flex items-center justify-center text-3xl shadow-lg mb-2.5">🚀</div>
+        <h2 id="studentNameModalTitle" class="text-xl sm:text-2xl font-black text-white">أهلًا بك يا بطل العلوم!</h2>
+        <p class="text-xs sm:text-sm text-emerald-100/95 font-semibold mt-1">اكتب اسمك واختر مرحلتك الدراسية لنجهّز لك التحدّي اليومي الخاص بك</p>
+      </div>
+
+      <form id="studentNameForm" class="p-5 sm:p-6 space-y-5">
+        <div>
+          <label for="studentNameInput" class="block text-sm font-black text-[#0F294A] mb-1.5">1) ما اسمك؟</label>
+          <input id="studentNameInput" type="text" maxlength="40" required placeholder="مثال: يوسف أو سلمى أو مينا" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-[#0F294A] text-base" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-sm font-black text-[#0F294A]">2) في أي مرحلة دراسية أنت؟</div>
+          <input type="hidden" id="studentStageInput" value="primary" />
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-pick-stage="primary" class="pick-stage-btn game-card rounded-2xl p-3.5 text-center space-y-1 border-2 border-[#10B981] bg-emerald-50/70">
+              <div class="text-3xl">🌱</div>
+              <div class="text-sm font-black text-[#0F294A]">المرحلة الابتدائية</div>
+              <div class="text-[11px] font-bold text-slate-500">رابع – خامس – سادس</div>
+            </button>
+            <button type="button" data-pick-stage="prep" class="pick-stage-btn game-card rounded-2xl p-3.5 text-center space-y-1">
+              <div class="text-3xl">🔭</div>
+              <div class="text-sm font-black text-[#0F294A]">المرحلة الإعدادية</div>
+              <div class="text-[11px] font-bold text-slate-500">أول – ثانٍ – ثالث</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="studentGradeSelect" class="block text-sm font-black text-[#0F294A]">3) اختر صفّك الدراسي (لتخصيص التحدّي اليومي بدقة):</label>
+          <select id="studentGradeSelect" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] bg-[#F6FAFD] font-bold text-sm text-[#0F294A]"></select>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="skipOnboardingBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">تخطّي مؤقتًا</button>
+          <button type="submit" class="btn-3d btn-3d-gold flex-1 py-3 rounded-2xl font-black text-sm sm:text-base shadow-md">🚀 ابدأ رحلة الاكتشاف!</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Teacher Add / Edit Scientist Modal -->
+  <div id="scientistModal" class="hidden fixed inset-0 z-[95] modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="scientistModalTitle">
+    <div class="bg-white rounded-3xl max-w-3xl w-full my-auto max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 z-10 bg-[#0F294A] text-white px-6 py-4 flex items-center justify-between rounded-t-3xl">
+        <h2 id="scientistModalTitle" class="text-lg font-black">إضافة عالم جديد</h2>
+        <button id="closeScientistModalBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="scientistForm" class="p-5 sm:p-6 space-y-5 text-sm">
+        <input type="hidden" id="fId" />
+
+        <!-- Curriculum Placement -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <h3 class="font-black text-[#0F294A] text-sm">1) الموقع في المنهج والمعمل التفاعلي</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="fStage" class="block text-xs font-bold text-slate-600 mb-1">المرحلة</label>
+              <select id="fStage" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs"></select>
+            </div>
+            <div>
+              <label for="fGrade" class="block text-xs font-bold text-slate-600 mb-1">الصف الدراسي</label>
+              <select id="fGrade" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs"></select>
+            </div>
+            <div>
+              <label for="fTerm" class="block text-xs font-bold text-slate-600 mb-1">الفصل الدراسي</label>
+              <select id="fTerm" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                <option value="1">الفصل الدراسي الأول</option>
+                <option value="2">الفصل الدراسي الثاني</option>
+              </select>
+            </div>
+            <div>
+              <label for="fUnit" class="block text-xs font-bold text-slate-600 mb-1">الوحدة الدراسية</label>
+              <select id="fUnit" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="fLabSelect" class="block text-xs font-bold text-slate-600 mb-1">المعمل التفاعلي المرتبط (اختيار صريح)</label>
+              <select id="fLabSelect" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-bold text-xs text-[#0F294A]"></select>
+            </div>
+            <div>
+              <label for="fRole" class="block text-xs font-bold text-slate-600 mb-1">نوع الارتباط بالمنهج</label>
+              <select id="fRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-xs">
+                <option value="explicit">مذكور صراحةً في المنهج المصري</option>
+                <option value="enrichment">توسّع إثرائي مرتبط بمفاهيم الوحدة</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Basic Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fNameAr" class="block text-xs font-bold text-slate-600 mb-1">الاسم بالعربية *</label>
+            <input id="fNameAr" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label for="fNameEn" class="block text-xs font-bold text-slate-600 mb-1">الاسم بالإنجليزية</label>
+            <input id="fNameEn" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-left" />
+          </div>
+          <div>
+            <label for="fTitle" class="block text-xs font-bold text-slate-600 mb-1">اللقب العلمي *</label>
+            <input id="fTitle" type="text" required placeholder="مثال: مؤسس علم البصريات" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label for="fField" class="block text-xs font-bold text-slate-600 mb-1">التخصص العلمي *</label>
+            <input id="fField" type="text" required placeholder="مثال: الفيزياء والبصريات" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label for="fDomain" class="block text-xs font-bold text-slate-600 mb-1">المسار العلمي (للفلاتر والخريطة)</label>
+            <select id="fDomain" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="physics">الفيزياء</option>
+              <option value="chemistry">الكيمياء</option>
+              <option value="biology">الأحياء</option>
+              <option value="space">الفضاء والفلك</option>
+              <option value="geology">علوم الأرض</option>
+            </select>
+          </div>
+          <div>
+            <label for="fYears" class="block text-xs font-bold text-slate-600 mb-1">سنة الميلاد والوفاة</label>
+            <input id="fYears" type="text" placeholder="مثال: 965 – 1040 م" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label for="fOrigin" class="block text-xs font-bold text-slate-600 mb-1">الجنسية / الموطن التاريخي</label>
+            <input id="fOrigin" type="text" placeholder="مثال: مصري / عربي" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label for="fHonor" class="block text-xs font-bold text-slate-600 mb-1">معلومة ممتعة أو تكريم موثّق</label>
+            <input id="fHonor" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+
+        <!-- Educational Content -->
+        <div class="space-y-3">
+          <div>
+            <label for="fClues" class="block text-xs font-bold text-slate-600 mb-1">تلميحات اللغز (تلميح في كل سطر)</label>
+            <textarea id="fClues" rows="3" placeholder="اكتب 3 تلميحات متدرجة، كل تلميح في سطر مستقل" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></textarea>
+          </div>
+          <div>
+            <label for="fWhoAmI" class="block text-xs font-bold text-slate-600 mb-1">قصة العالم (بصيغة المتكلم) *</label>
+            <textarea id="fWhoAmI" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></textarea>
+          </div>
+          <div>
+            <label for="fHowStarted" class="block text-xs font-bold text-slate-600 mb-1">كيف بدأ اهتمامه بالعلم؟</label>
+            <textarea id="fHowStarted" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></textarea>
+          </div>
+          <div>
+            <label for="fAchievements" class="block text-xs font-bold text-slate-600 mb-1">أهم الاكتشافات والإنجازات (إنجاز في كل سطر)</label>
+            <textarea id="fAchievements" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fCurriculum" class="block text-xs font-bold text-slate-600 mb-1">علاقته بالمنهج الدراسي</label>
+              <textarea id="fCurriculum" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></textarea>
+            </div>
+            <div>
+              <label for="fRealLife" class="block text-xs font-bold text-slate-600 mb-1">تأثير اكتشافه في حياتنا اليومية</label>
+              <textarea id="fRealLife" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold"></textarea>
+            </div>
+          </div>
+          <div>
+            <label for="fSourceUrl" class="block text-xs font-bold text-slate-600 mb-1">رابط مرجع علمي موثوق (اختياري)</label>
+            <input id="fSourceUrl" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold text-left" />
+          </div>
+        </div>
+
+        <!-- Media Section -->
+        <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-3">
+          <h3 class="font-black text-[#0F294A] text-sm">2) الوسائط التعليمية (صور، فيديو، تسجيل صوتي MP3/M4A)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fPhotoFile" class="block text-xs font-bold text-slate-700 mb-1">صورة العالم (اختياري)</label>
+              <input id="fPhotoFile" type="file" accept="image/*" class="w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#0F294A] file:text-white file:font-bold" />
+            </div>
+            <div>
+              <label for="fVideoUrl" class="block text-xs font-bold text-slate-700 mb-1">رابط فيديو قصة العالم (YouTube أو MP4)</label>
+              <input id="fVideoUrl" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-left" />
+            </div>
+            <div>
+              <label for="fIntroVideoFile" class="block text-xs font-bold text-slate-700 mb-1">أو رفع فيديو قصة محلي (IndexedDB)</label>
+              <input id="fIntroVideoFile" type="file" accept="video/*" class="w-full text-xs" />
+              <div class="flex items-center justify-between mt-1">
+                <span id="fIntroVidStatus" class="text-[11px] font-bold text-slate-500">لا يوجد فيديو محلي</span>
+                <button id="fClearIntroVidBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">حذف المحلي</button>
+              </div>
+            </div>
+            <div>
+              <label for="fExpVideoUrl" class="block text-xs font-bold text-slate-700 mb-1">رابط فيديو التجربة العلمية</label>
+              <input id="fExpVideoUrl" type="url" dir="ltr" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-left" />
+            </div>
+            <div>
+              <label for="fExpVideoFile" class="block text-xs font-bold text-slate-700 mb-1">أو رفع فيديو تجربة محلي (IndexedDB)</label>
+              <input id="fExpVideoFile" type="file" accept="video/*" class="w-full text-xs" />
+              <div class="flex items-center justify-between mt-1">
+                <span id="fExpVidStatus" class="text-[11px] font-bold text-slate-500">لا يوجد فيديو تجربة محلي</span>
+                <button id="fClearExpVidBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">حذف المحلي</button>
+              </div>
+            </div>
+            <div>
+              <label for="fAudioFile" class="block text-xs font-bold text-slate-700 mb-1">تسجيل صوتي عربي (MP3/M4A — أولوية أولى في لقاء العالم)</label>
+              <input id="fAudioFile" type="file" accept="audio/*,.mp3,.m4a,.wav" class="w-full text-xs" />
+              <div class="flex items-center justify-between mt-1">
+                <span id="fAudioStatus" class="text-[11px] font-bold text-slate-500">لا يوجد صوت محلي مسجل</span>
+                <button id="fClearAudioBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">حذف الصوت</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button id="cancelScientistModalBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#10B981] text-white font-extrabold text-sm shadow-md transition">حفظ بيانات العالم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Confirm Delete Modal -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">⚠️</div>
+        <h3 class="text-lg font-black text-[#0F294A]">تأكيد الحذف</h3>
+      </div>
+      <p id="confirmDeleteText" class="text-sm text-slate-600 font-semibold leading-relaxed mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">تراجع</button>
+        <button id="confirmDeleteBtn" type="button" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm">نعم، احذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Media & Files Preview Player -->
+  <div id="mediaPreviewModal" class="hidden fixed inset-0 z-[105] modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="mediaPreviewTitle">
+    <div class="bg-white rounded-3xl max-w-4xl w-full my-auto max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 z-10 bg-[#0F294A] text-white px-5 py-3.5 flex items-center justify-between rounded-t-3xl">
+        <h3 id="mediaPreviewTitle" class="text-sm sm:text-base font-black truncate">معاينة الملف</h3>
+        <button id="closeMediaPreviewBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center shrink-0" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="mediaPreviewBody" class="p-4 sm:p-5"></div>
+    </div>
+  </div>
+
+  <!-- Modular Curriculum & Verified Data Layer -->
+  <script src="./data/curriculum.js"></script>
+  <script src="./data/lessons.js"></script>
+  <script src="./data/scientists.js"></script>
+  <script src="./data/experiments.js"></script>
+  <script src="./data/experiment_videos.js"></script>
+  <script src="./data/quizzes.js"></script>
+
+  <!-- Modular Core Engines & UI Controllers -->
+  <script src="./js/storage.js"></script>
+  <script src="./js/zip-backup.js"></script>
+  <script src="./js/audio-video.js"></script>
+  <script src="./js/media-library.js"></script>
+  <script src="./js/exp-videos.js"></script>
+  <script src="./js/labs.js"></script>
+  <script src="./js/games.js"></script>
+  <script src="./js/quizzes-ui.js"></script>
+  <script src="./js/teacher.js"></script>
+  <script src="./js/journey-features.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
