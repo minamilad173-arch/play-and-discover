@@ -10,7 +10,11 @@
   "lang": "ar",
   "background_color": "#F6FAFD",
   "theme_color": "#0F294A",
-  "categories": ["education", "kids", "science"],
+  "categories": [
+    "education",
+    "kids",
+    "science"
+  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -22,7 +26,13 @@
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icons/icon.svg",

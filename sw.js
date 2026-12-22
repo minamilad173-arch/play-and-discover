@@ -3,7 +3,7 @@
 // Caches core shell, offline CSS, JS modules, and curriculum data.
 // External YouTube/font requests use network-first with graceful fallback.
 // =========================================================
-const CACHE_NAME = 'play-discover-v4.0.0';
+const CACHE_NAME = 'play-discover-v5.0.1';
 const CORE_ASSETS = [
   './',
   './index.html',
