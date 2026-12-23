@@ -39,11 +39,11 @@
     أنت تعمل الآن دون اتصال بالإنترنت — جميع المعامل التفاعلية، الألعاب، التحديات، والاختبارات تعمل محليًا بكفاءة، بينما تتطلب فيديوهات YouTube اتصالًا.
   </div>
 
-  <!-- Top Navigation Header -->
+  <!-- Top Navigation Header (Simplified & Kid-Friendly) -->
   <header class="sticky top-0 z-40 bg-[#0F294A]/95 backdrop-blur-md text-white border-b border-white/10 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
-      <!-- Brand -->
-      <button id="homeLogoBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-right group focus:outline-none">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
+      <!-- Brand (Tap anytime to go back to Stages Home) -->
+      <button id="homeLogoBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-right group focus:outline-none" title="العودة للمراحل الدراسية">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#0D9488] border-2 border-[#F59E0B] shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
             <g class="orbit-spin">
@@ -59,14 +59,14 @@
             <span class="font-heading font-black text-base sm:text-lg tracking-tight leading-none">العب واكتشف</span>
             <span class="hidden sm:inline-block text-[10px] font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 px-2 py-0.5 rounded-full font-latin">PLAY &amp; DISCOVER</span>
           </div>
-          <p class="text-[11px] text-amber-200/90 font-bold mt-0.5">كل اكتشاف عظيم بدأ بسؤال!</p>
+          <p class="text-[11px] text-amber-200/90 font-bold mt-0.5">اختر مرحلتك وابدأ اللعب!</p>
         </div>
       </button>
 
-      <!-- Quick HUD & Navigation Controls -->
+      <!-- Clean Kid-Focused HUD + Simple Primary Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <!-- Points & Unlocked Pill -->
-        <div class="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs font-extrabold shadow-inner" title="نقاطك والعلماء المكتشفون">
+        <div class="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs font-extrabold shadow-inner" title="نقاطك والعلماء الذين اكتشفتهم">
           <span class="flex items-center gap-1 text-[#FBBF24]">
             <span aria-hidden="true">⭐</span>
             <span id="hudPoints" class="font-latin">0</span>
@@ -78,29 +78,19 @@
           </span>
         </div>
 
-        <button id="openGamesHubBtn" type="button" class="hidden md:flex btn-3d btn-3d-gold px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm items-center gap-1.5" title="ساحة الألعاب">
+        <button id="openGamesHubBtn" type="button" class="hidden md:flex btn-3d btn-3d-gold px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm items-center gap-1.5" title="الألعاب">
           <span aria-hidden="true">🎮</span>
-          <span>ساحة الألعاب</span>
+          <span>الألعاب</span>
         </button>
 
-        <button id="openAssessNavBtn" type="button" class="hidden md:flex btn-3d btn-3d-emerald px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm items-center gap-1.5" title="التقييمات والشارات">
-          <span aria-hidden="true">📊</span>
-          <span>التقييمات</span>
-        </button>
-
-        <button id="openMapNavBtn" type="button" class="hidden lg:flex px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-100 font-bold text-xs transition items-center gap-1" title="خريطة اكتشافاتي">
+        <button id="openMapNavBtn" type="button" class="hidden md:flex btn-3d btn-3d-emerald px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm items-center gap-1.5" title="خريطة العلماء">
           <span aria-hidden="true">🗺️</span>
           <span>خريطتي</span>
         </button>
 
-        <button id="openDemoNavBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-bold text-xs transition flex items-center gap-1" title="وضع العرض للجنة (Demo Mode)">
-          <span aria-hidden="true">🎤</span>
-          <span class="hidden lg:inline">وضع العرض</span>
-        </button>
-
-        <button id="openAboutNavBtn" type="button" class="hidden xl:flex px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-xs transition items-center gap-1" title="عن المشروع">
-          <span aria-hidden="true">ℹ️</span>
-          <span>عن المشروع</span>
+        <button id="openAssessNavBtn" type="button" class="hidden lg:flex px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs transition items-center gap-1" title="شاراتي وتقييماتي">
+          <span aria-hidden="true">🏆</span>
+          <span>شاراتي</span>
         </button>
 
         <button id="pwaInstallBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs transition flex items-center gap-1 shadow-sm" title="تثبيت التطبيق على جهازك">
@@ -108,25 +98,38 @@
           <span class="hidden sm:inline">تثبيت</span>
         </button>
 
-        <button id="toggleSfxBtn" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-base transition" title="تشغيل أو كتم المؤثرات الصوتية" aria-label="تشغيل أو كتم المؤثرات الصوتية">
-          <span id="sfxIcon">🔔</span>
-        </button>
+        <!-- Quiet Teacher & Committee Controls -->
+        <div class="flex items-center gap-1 pl-0.5 sm:border-r sm:border-white/15 sm:pr-2">
+          <button id="toggleSfxBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm sm:text-base transition" title="تشغيل أو كتم الصوت" aria-label="تشغيل أو كتم الصوت">
+            <span id="sfxIcon">🔔</span>
+          </button>
 
-        <button id="openTeacherNavBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-xs transition flex items-center gap-1.5" title="لوحة المعلم والإدارة">
-          <span aria-hidden="true">🔐</span>
-          <span class="hidden sm:inline">لوحة المعلم</span>
-        </button>
+          <button id="openDemoNavBtn" type="button" class="px-2 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 font-bold text-xs transition flex items-center gap-1" title="وضع العرض السريع">
+            <span aria-hidden="true">🎤</span>
+            <span class="hidden xl:inline">العرض</span>
+          </button>
+
+          <button id="openAboutNavBtn" type="button" class="hidden lg:flex px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-xs transition items-center gap-1" title="عن المشروع">
+            <span aria-hidden="true">ℹ️</span>
+            <span class="hidden xl:inline">المشروع</span>
+          </button>
+
+          <button id="openTeacherNavBtn" type="button" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-xs transition flex items-center gap-1" title="لوحة المعلم">
+            <span aria-hidden="true">🔐</span>
+            <span class="hidden lg:inline">المعلم</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Breadcrumb Bar -->
-    <nav id="breadcrumbBar" aria-label="مسار التنقل" class="hidden bg-[#14375E] border-t border-white/10 px-4 py-1.5 text-xs text-slate-200">
+    <nav id="breadcrumbBar" aria-label="مسار التنقل" class="hidden bg-[#14375E] border-t border-white/10 px-4 py-2 text-xs text-slate-200">
       <div id="breadcrumbInner" class="max-w-7xl mx-auto flex items-center gap-1 flex-wrap"></div>
     </nav>
   </header>
 
   <!-- Main Workspace Container -->
-  <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+  <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6"></main>
 
   <!-- Footer -->
   <footer class="bg-[#0F294A] text-slate-300 border-t border-white/10 mt-10">
@@ -136,63 +139,63 @@
         <span class="text-white/30">•</span>
         <span>فريق «فكرة × علم» — مناهج العلوم المصرية 2026/2027</span>
       </div>
-      <div class="text-slate-400">تطبيق ويب تقدمي (PWA) يعمل دون اتصال ومُهيّأ لـ Android Capacitor</div>
+      <div class="text-slate-400">تطبيق تعليمي تفاعلي يعمل مع أو بدون إنترنت</div>
     </div>
   </footer>
 
   <!-- Mobile App-Like Bottom Navigation Bar -->
   <nav id="mobileBottomNav" aria-label="التنقل السريع للهاتف" class="mobile-bottom-nav md:hidden grid grid-cols-5 px-2 py-1 no-print">
-    <button type="button" data-mnav="stages" class="mobile-nav-item active"><span class="text-lg leading-none">🏠</span><span>الرئيسية</span></button>
+    <button type="button" data-mnav="stages" class="mobile-nav-item active"><span class="text-lg leading-none">🏠</span><span>المراحل</span></button>
     <button type="button" data-mnav="randomChallenge" class="mobile-nav-item"><span class="text-lg leading-none">🎲</span><span>التحدّي</span></button>
     <button type="button" data-mnav="games" class="mobile-nav-item"><span class="text-lg leading-none">🎮</span><span>الألعاب</span></button>
     <button type="button" data-mnav="map" class="mobile-nav-item"><span class="text-lg leading-none">🗺️</span><span>خريطتي</span></button>
-    <button type="button" data-mnav="assessments" class="mobile-nav-item"><span class="text-lg leading-none">📊</span><span>تقييماتي</span></button>
+    <button type="button" data-mnav="assessments" class="mobile-nav-item"><span class="text-lg leading-none">🏆</span><span>شاراتي</span></button>
   </nav>
 
   <!-- Floating Committee Demo Mode Bar Mount -->
   <div id="demoBarMount"></div>
 
-  <!-- Modal 1: Student Onboarding & Profile Editor (Name + Stage + Grade) -->
+  <!-- Modal 1: Student Onboarding & Profile Editor (Super Simple 3-Step Card) -->
   <div id="studentNameModal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="studentNameModalTitle">
     <div class="bg-white rounded-3xl max-w-lg w-full my-auto shadow-2xl border-2 border-[#10B981]/50 overflow-hidden pop-in">
       <div class="hero-arena text-white p-5 sm:p-6 text-center relative">
         <button id="closeNameModalBtn" type="button" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" aria-label="إغلاق">✕</button>
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#F59E0B] to-amber-400 text-[#0F294A] flex items-center justify-center text-3xl shadow-lg mb-2.5">🚀</div>
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#F59E0B] to-amber-400 text-[#0F294A] flex items-center justify-center text-3xl shadow-lg mb-2.5">👋</div>
         <h2 id="studentNameModalTitle" class="text-xl sm:text-2xl font-black text-white">أهلًا بك يا بطل العلوم!</h2>
-        <p class="text-xs sm:text-sm text-emerald-100/95 font-semibold mt-1">اكتب اسمك واختر مرحلتك الدراسية لنجهّز لك التحدّي اليومي الخاص بك</p>
+        <p class="text-xs sm:text-sm text-emerald-100/95 font-semibold mt-1">اكتب اسمك واختار مرحلتك في ثوانٍ عشان نفتح لك منهجك بسهولة</p>
       </div>
 
       <form id="studentNameForm" class="p-5 sm:p-6 space-y-5">
         <div>
-          <label for="studentNameInput" class="block text-sm font-black text-[#0F294A] mb-1.5">1) ما اسمك؟</label>
-          <input id="studentNameInput" type="text" maxlength="40" required placeholder="مثال: يوسف أو سلمى أو مينا" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-[#0F294A] text-base" />
+          <label for="studentNameInput" class="block text-sm font-black text-[#0F294A] mb-1.5">1) اسمك إيه؟</label>
+          <input id="studentNameInput" type="text" maxlength="40" required placeholder="اكتب اسمك هنا (مثال: يوسف أو سلمى)" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-[#0F294A] text-base" />
         </div>
 
         <div class="space-y-2">
-          <div class="text-sm font-black text-[#0F294A]">2) في أي مرحلة دراسية أنت؟</div>
+          <div class="text-sm font-black text-[#0F294A]">2) اختار مرحلتك الدراسية:</div>
           <input type="hidden" id="studentStageInput" value="primary" />
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" data-pick-stage="primary" class="pick-stage-btn game-card rounded-2xl p-3.5 text-center space-y-1 border-2 border-[#10B981] bg-emerald-50/70">
+            <button type="button" data-pick-stage="primary" class="pick-stage-btn game-card rounded-2xl p-4 text-center space-y-1 border-2 border-[#10B981] bg-emerald-50/70">
               <div class="text-3xl">🌱</div>
-              <div class="text-sm font-black text-[#0F294A]">المرحلة الابتدائية</div>
-              <div class="text-[11px] font-bold text-slate-500">رابع – خامس – سادس</div>
+              <div class="text-base font-black text-[#0F294A]">ابتدائي</div>
+              <div class="text-xs font-bold text-slate-500">رابعة • خامسة • سادسة</div>
             </button>
-            <button type="button" data-pick-stage="prep" class="pick-stage-btn game-card rounded-2xl p-3.5 text-center space-y-1">
+            <button type="button" data-pick-stage="prep" class="pick-stage-btn game-card rounded-2xl p-4 text-center space-y-1">
               <div class="text-3xl">🔭</div>
-              <div class="text-sm font-black text-[#0F294A]">المرحلة الإعدادية</div>
-              <div class="text-[11px] font-bold text-slate-500">أول – ثانٍ – ثالث</div>
+              <div class="text-base font-black text-[#0F294A]">إعدادي</div>
+              <div class="text-xs font-bold text-slate-500">أولى • تانية • تالتة</div>
             </button>
           </div>
         </div>
 
         <div class="space-y-2">
-          <label for="studentGradeSelect" class="block text-sm font-black text-[#0F294A]">3) اختر صفّك الدراسي (لتخصيص التحدّي اليومي بدقة):</label>
-          <select id="studentGradeSelect" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] bg-[#F6FAFD] font-bold text-sm text-[#0F294A]"></select>
+          <label for="studentGradeSelect" class="block text-sm font-black text-[#0F294A]">3) اختار صفّك الدراسي:</label>
+          <select id="studentGradeSelect" class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] bg-[#F6FAFD] font-extrabold text-sm sm:text-base text-[#0F294A]"></select>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1">
-          <button id="skipOnboardingBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">تخطّي مؤقتًا</button>
-          <button type="submit" class="btn-3d btn-3d-gold flex-1 py-3 rounded-2xl font-black text-sm sm:text-base shadow-md">🚀 ابدأ رحلة الاكتشاف!</button>
+          <button id="skipOnboardingBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">تخطّي الآن</button>
+          <button type="submit" class="btn-3d btn-3d-gold flex-1 py-3.5 rounded-2xl font-black text-base shadow-md">🚀 يلا نبدأ!</button>
         </div>
       </form>
     </div>

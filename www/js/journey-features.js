@@ -363,37 +363,40 @@
       ? sci.clues[0]
       : `ساعدنا هذا العالم في فهم ${sci.field}`;
     return `
-      <div class="fade-in hero-arena text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#10B981]/40">
+      <div class="fade-in hero-arena text-white rounded-3xl p-5 sm:p-8 shadow-2xl border-2 border-[#10B981]/40">
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
-          <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl overflow-hidden border-4 border-[#F59E0B] shadow-2xl shrink-0 bg-navy-900 float-slow">
+          <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl overflow-hidden border-4 border-[#F59E0B] shadow-2xl shrink-0 bg-navy-900 float-slow">
             ${renderAvatarFn(sci, 'w-full h-full')}
           </div>
           <div class="flex-1 text-center md:text-right space-y-3.5">
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span class="text-xs font-black px-3 py-1 rounded-full bg-[#F59E0B] text-navy-900 shadow-sm">🚪 المشهد 1 من 6: بوابة الاكتشاف</span>
+              <span class="text-xs font-black px-3 py-1 rounded-full bg-[#F59E0B] text-navy-900 shadow-sm">🚪 أهلًا بك عند العالم!</span>
               <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/15 text-slate-100">${dm.icon} ${dm.label}</span>
               ${grade ? `<span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/35 text-emerald-100">${esc(grade.name)}</span>` : ''}
             </div>
             <div>
-              <h3 class="text-2xl sm:text-3xl font-black">${esc(sci.nameAr)} <span class="text-sm font-latin text-slate-300 font-semibold">(${esc(sci.nameEn || '')})</span></h3>
-              <p class="text-xs sm:text-sm font-bold text-emerald-300 mt-1">${esc(sci.field)} • ${esc(sci.years || '')}</p>
+              <h3 class="text-2xl sm:text-3xl font-black">${esc(sci.nameAr)}</h3>
+              <p class="text-xs sm:text-sm font-bold text-emerald-300 mt-1">${esc(sci.title)} • ${esc(sci.years || '')}</p>
             </div>
             <div class="bg-white/10 backdrop-blur-sm border-2 border-amber-300/35 rounded-2xl p-4 text-right">
-              <p class="text-xs font-black text-[#FBBF24] mb-1">❓ لغز البداية — هل تستطيع تخمين سرّه؟</p>
+              <p class="text-xs font-black text-[#FBBF24] mb-1">💡 معلومة سريعة قبل أن تبدأ:</p>
               <p class="text-sm sm:text-base font-extrabold leading-relaxed">«${esc(teaser)}»</p>
             </div>
-            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1">
-              <button type="button" data-journey-scene="challenge" class="journey-next-btn btn-3d btn-3d-gold glow-pulse px-6 py-3 rounded-2xl font-black text-sm sm:text-base">
-                🚀 ابدأ المغامرة (المشهد 2: التحدّي)
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button type="button" data-journey-scene="challenge" class="journey-next-btn btn-3d btn-3d-gold glow-pulse px-5 py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                🧩 العب اللغز واكسب نقاط
               </button>
-              <button type="button" data-journey-scene="discovery" class="journey-next-btn btn-3d btn-3d-emerald px-5 py-3 rounded-2xl font-black text-sm">
-                🎮 العب قصة الاكتشاف
+              <button type="button" data-journey-scene="discovery" class="journey-next-btn btn-3d btn-3d-emerald px-5 py-3.5 rounded-2xl font-black text-sm sm:text-base">
+                🎁 افتح أسرار وقصة العالم
               </button>
-              <button type="button" data-journey-scene="meet" class="journey-next-btn px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs sm:text-sm">
-                🎙️ استمع للعالم
+              <button type="button" data-journey-scene="meet" class="journey-next-btn btn-3d btn-3d-white px-5 py-3 rounded-2xl font-black text-xs sm:text-sm">
+                🎙️ اسمع العالم يتكلم بالصوت
+              </button>
+              <button type="button" data-journey-scene="lab" class="journey-next-btn btn-3d btn-3d-sky px-5 py-3 rounded-2xl font-black text-xs sm:text-sm">
+                🧪 جرّب التجربة بنفسك
               </button>
             </div>
-            ${unit ? `<p class="text-[11px] text-slate-300/90">📚 مرتبط بالمنهج: ${esc(unit.title)}${sci.lessonName ? ' — ' + esc(sci.lessonName) : ''} • ${unlocked ? '✓ مُكتشف في سجلك' : '● مغامرة جديدة بانتظارك'}</p>` : ''}
+            ${unit ? `<p class="text-[11px] text-slate-300/90">📚 الدرس: ${esc(unit.title)} • ${unlocked ? '⭐ اكتشفته من قبل' : '🚀 مغامرة جديدة'}</p>` : ''}
           </div>
         </div>
       </div>`;

@@ -619,13 +619,6 @@
     const myGradeObj = (myStageObj && progress.studentGradeId) ? getGrade(myStageObj.id, progress.studentGradeId) : null;
     const dailyScopeLabel = myGradeObj ? myGradeObj.short : (myStageObj ? myStageObj.name : 'كل المراحل');
 
-    const domainList = [
-      { key: 'physics',   label: 'الفيزياء ⚡',       color: 'bg-sky-500' },
-      { key: 'chemistry', label: 'الكيمياء ⚗️',       color: 'bg-purple-500' },
-      { key: 'biology',   label: 'الأحياء 🧬',        color: 'bg-[#0D9488]' },
-      { key: 'space',     label: 'الفضاء والفلك 🔭',  color: 'bg-[#F59E0B]' },
-      { key: 'geology',   label: 'علوم الأرض 🌋',     color: 'bg-orange-500' }
-    ];
     const quickFilterChips = [
       { key: 'physics',   label: '⚡ الفيزياء' },
       { key: 'chemistry', label: '⚗️ الكيمياء' },
@@ -635,271 +628,267 @@
       { key: 'favorites', label: '⭐ المفضلة' }
     ];
 
+    // Put student's selected stage first in the 2-card grid on mobile so their stage is always right in front of them
+    const orderedStages = db.stages.slice().sort((a, b) => {
+      if (progress.studentStageId) {
+        if (a.id === progress.studentStageId) return -1;
+        if (b.id === progress.studentStageId) return 1;
+      }
+      return 0;
+    });
+
     return `
       <section class="fade-in space-y-6">
-        <!-- Kid-Friendly Gamified Hero Arena -->
-        <div class="hero-arena rounded-3xl p-5 sm:p-8 text-white shadow-2xl border-2 border-[#10B981]/30">
-          <svg class="hidden lg:block absolute -left-10 -top-10 w-64 h-64 opacity-15 pointer-events-none" viewBox="0 0 220 220" aria-hidden="true">
-            <g class="orbit-spin">
-              <ellipse cx="110" cy="110" rx="92" ry="34" fill="none" stroke="#10B981" stroke-width="2.5" transform="rotate(28 110 110)"/>
-              <ellipse cx="110" cy="110" rx="92" ry="34" fill="none" stroke="#F59E0B" stroke-width="2.5" transform="rotate(-32 110 110)"/>
-              <circle cx="195" cy="142" r="6" fill="#FBBF24"/>
-              <circle cx="30" cy="78" r="5" fill="#34D399"/>
-            </g>
-          </svg>
-
-          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <!-- Main Kid-Friendly Controls -->
-            <div class="lg:col-span-8 space-y-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-black bg-[#F59E0B]/20 border border-amber-300/45 px-3 py-1 rounded-full ${rank.color}">
-                  المستوى ${rank.level} • ${rank.title}
-                </span>
-                ${studentStageLabel ? `
-                  <span class="text-xs font-black bg-[#10B981]/25 text-emerald-100 border border-emerald-400/40 px-3 py-1 rounded-full">
-                    🎓 ${esc(studentStageLabel)}
-                  </span>` : ''}
-                <button id="editNameBtn" type="button" class="text-xs font-extrabold text-amber-200 hover:text-white underline">
-                  ${progress.studentName ? `✏️ تغيير الاسم والمرحلة` : '✏️ اكتب اسمك واختر مرحلتك'}
-                </button>
-              </div>
-
+        <!-- Compact Friendly Welcome Bar (1 Simple Row — Never Blocks the Stages!) -->
+        <div class="hero-arena rounded-3xl px-4 py-3.5 sm:px-6 sm:py-4 text-white shadow-lg border-2 border-[#10B981]/35">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-[#F59E0B] text-[#0F294A] flex items-center justify-center text-2xl shadow shrink-0">👋</div>
               <div>
-                <h1 class="text-2xl sm:text-4xl font-black leading-snug text-white">
-                  كل اكتشاف عظيم بدأ بسؤال!
-                </h1>
-                <p class="text-sm sm:text-base text-slate-100/95 mt-2 leading-relaxed max-w-2xl font-semibold">
-                  أهلًا يا <span class="text-[#FBBF24] font-black">${esc(progress.studentName || 'بطل العلوم')}</span>! اختر صفّك أو ابدأ لعبة جديدة — اكتشف أسرار العلماء، استمع لصوتهم، وجرّب المختبر الآمن!
-                </p>
-              </div>
-
-              <!-- Primary Big Kid-Friendly 3D Play Buttons -->
-              <div class="flex flex-wrap gap-2.5 pt-0.5">
-                ${myGradeObj ? `
-                  <button id="goToMyStageBtn" type="button" class="btn-3d btn-3d-white px-4 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
-                    <span>📚</span> ادخل ${esc(myGradeObj.short)}
-                  </button>` : (myStageObj ? `
-                  <button id="goToMyStageBtn" type="button" class="btn-3d btn-3d-white px-4 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
-                    <span>📚</span> ادخل ${esc(myStageObj.name)}
-                  </button>` : '')}
-                ${progress.lastVisited ? `
-                  <button id="continueLastBtn" type="button" class="btn-3d btn-3d-white px-4 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
-                    <span>▶️</span> كمّل: ${esc(progress.lastVisited.label)}
-                  </button>` : ''}
-                <button id="randomChallengeBtn" type="button" class="btn-3d btn-3d-gold glow-pulse px-5 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
-                  <span>🎲</span> التحدّي العشوائي
-                </button>
-                <button id="homeGamesHubBtn" type="button" class="btn-3d btn-3d-emerald px-5 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
-                  <span>🎮</span> ساحة الألعاب (5)
-                </button>
-                <button id="homeMapBtn" type="button" class="btn-3d btn-3d-sky px-4 py-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
-                  <span>🗺️</span> خريطة اكتشافاتي
-                </button>
-              </div>
-
-              <!-- Instant Search Bar + Quick Domain Filter Chips -->
-              <div class="space-y-2 pt-1 max-w-2xl">
-                <div class="flex gap-2">
-                  <input id="homeSearchInput" type="text" value="${esc(state.searchQuery)}" placeholder="ابحث عن عالم أو اكتشاف أو صف..."
-                    class="flex-1 rounded-2xl bg-white text-[#0F294A] placeholder-slate-400 px-4 py-2.5 text-sm font-bold shadow-inner focus:outline-none focus:ring-2 focus:ring-[#F59E0B]" />
-                  <button id="homeSearchBtn" type="button" class="btn-3d btn-3d-emerald px-5 py-2.5 rounded-2xl text-sm font-black shrink-0">🔍 بحث</button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="text-base sm:text-xl font-black text-white">
+                    أهلًا يا <span class="text-[#FBBF24]">${esc(progress.studentName || 'بطل العلوم')}</span>!
+                  </h1>
+                  ${studentStageLabel ? `
+                    <span class="text-[11px] font-black bg-[#10B981]/25 text-emerald-100 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
+                      🎓 ${esc(studentStageLabel)}
+                    </span>` : ''}
+                  <button id="editNameBtn" type="button" class="text-[11px] font-extrabold text-amber-200 hover:text-white underline">
+                    ${progress.studentName ? '✏️ تعديل الاسم والمرحلة' : '✏️ اكتب اسمك واختار مرحلتك'}
+                  </button>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${quickFilterChips.map(ch => `
-                    <button type="button" data-home-filter="${ch.key}" class="home-domain-chip px-3 py-1 rounded-full bg-white/10 hover:bg-[#10B981]/35 border border-white/15 text-[11px] font-bold text-slate-100 transition">
-                      ${ch.label}
-                    </button>`).join('')}
-                </div>
-              </div>
-
-              <!-- Secondary Tools Row (Cleanly separated so kids stay focused) -->
-              <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-white/10 text-[11px]">
-                <button id="homeAssessmentsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 font-bold">📊 التقييمات والشارات</button>
-                <button id="homeDemoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/35 text-amber-200 font-bold">🎤 وضع العرض للجنة</button>
-                <button id="homeAboutBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold">ℹ️ عن المشروع</button>
-                <button id="homeTeacherBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold">🔐 لوحة المعلم</button>
+                <p class="text-xs text-slate-200 font-semibold mt-0.5">اختار مرحلتك أو اضغط على صفّك الدراسي بالأسفل وابدأ فورًا!</p>
               </div>
             </div>
 
-            <!-- Right/Side: Student XP Card + Stage-Personalized Daily Quest -->
-            <div class="lg:col-span-4 space-y-3">
-              <!-- Live XP & Progress Dashboard -->
-              <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 space-y-3 shadow-lg">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-9 h-9 rounded-xl bg-[#F59E0B] text-[#0F294A] font-black text-base flex items-center justify-center shadow float-slow">⚡</span>
-                    <div>
-                      <div class="text-xs font-black text-white">رصيدك العلمي</div>
-                      <div class="text-[10px] font-bold text-emerald-200">${rank.next}</div>
-                    </div>
-                  </div>
-                  <span class="text-lg font-black text-[#FBBF24] font-latin">${overallPct}%</span>
-                </div>
-                <div class="w-full h-3 rounded-full bg-[#071528]/80 overflow-hidden p-0.5">
-                  <div class="h-full xp-bar-fill rounded-full transition-all duration-500" style="width:${Math.max(4, overallPct)}%"></div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                  <div class="bg-[#071528]/60 rounded-xl p-2 border border-white/10">
-                    <div class="text-base sm:text-lg font-black text-[#FBBF24] font-latin">${progress.points}</div>
-                    <div class="text-[10px] text-slate-300 font-bold">نقطة XP</div>
-                  </div>
-                  <div class="bg-[#071528]/60 rounded-xl p-2 border border-white/10">
-                    <div class="text-base sm:text-lg font-black text-emerald-300 font-latin">${progress.unlockedIds.length}/${db.scientists.length}</div>
-                    <div class="text-[10px] text-slate-300 font-bold">عالم</div>
-                  </div>
-                  <div class="bg-[#071528]/60 rounded-xl p-2 border border-white/10">
-                    <div class="text-base sm:text-lg font-black text-sky-300 font-latin">${(progress.completedLabs || []).length}</div>
-                    <div class="text-[10px] text-slate-300 font-bold">مختبر</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stage-Personalized Daily Quest Card -->
-              ${dailySci ? `
-                <div class="bg-gradient-to-l from-amber-500/20 via-white/10 to-emerald-500/20 border-2 border-[#F59E0B]/60 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
-                  <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-black bg-[#F59E0B] text-[#0F294A] px-2.5 py-0.5 rounded-full">🎯 تحدّي اليوم (${esc(dailyScopeLabel)})</span>
-                    ${dailyDone ? `<span class="text-[10px] font-black text-emerald-300">✓ أنجزته!</span>` : `<span class="text-[10px] font-black text-amber-200">+30 نقطة</span>`}
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#FBBF24] shrink-0 bg-navy-900">
-                      ${renderAvatar(dailySci, 'w-full h-full')}
-                    </div>
-                    <div class="flex-1 min-w-0 text-right">
-                      <div class="text-xs sm:text-sm font-black text-white truncate">${esc(dailySci.nameAr)}</div>
-                      <div class="text-[10px] text-slate-200 line-clamp-2">${esc(dailySci.title)}</div>
-                    </div>
-                    <button id="dailyQuestBtn" type="button" data-daily-sci="${dailySci.id}" class="btn-3d btn-3d-gold px-3 py-2 rounded-xl text-xs font-black shrink-0">العب ←</button>
-                  </div>
-                </div>` : ''}
+            <div class="flex flex-wrap items-center gap-2">
+              ${myGradeObj ? `
+                <button id="goToMyStageBtn" type="button" class="btn-3d btn-3d-gold px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
+                  <span>🚀</span> افتح ${esc(myGradeObj.short)}
+                </button>` : (myStageObj ? `
+                <button id="goToMyStageBtn" type="button" class="btn-3d btn-3d-gold px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1.5">
+                  <span>🚀</span> افتح ${esc(myStageObj.name)}
+                </button>` : '')}
+              ${progress.lastVisited ? `
+                <button id="continueLastBtn" type="button" class="btn-3d btn-3d-white px-3.5 py-2.5 rounded-2xl text-xs font-black flex items-center gap-1.5">
+                  <span>▶️</span> كمّل آخر درس
+                </button>` : ''}
             </div>
           </div>
         </div>
 
-        <!-- Educational Worlds (Primary + Prep + Secondary Expansion Roadmap) -->
-        <div class="space-y-3.5">
+        <!-- 1. STAGES FIRST! Big, Clear Educational Stages + 1-Tap Direct Grade Buttons -->
+        <div class="space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-lg sm:text-xl font-black text-navy-800 flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0F294A] to-[#0D9488] text-white text-sm flex items-center justify-center shadow-sm">🌍</span>
-              عوالم المراحل الدراسية (المنهج المصري 2026/2027)
+            <h2 class="text-lg sm:text-2xl font-black text-navy-800 flex items-center gap-2">
+              <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#0D9488] text-white text-base flex items-center justify-center shadow-sm">1</span>
+              اختر مرحلتك أو اضغط على صفّك الدراسي
             </h2>
-            <button id="showAllBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-extrabold text-[#0D9488] shadow-sm">
-              تصفح كل العلماء والفلاتر (${db.scientists.length}) ←
-            </button>
+            <span class="text-xs font-bold text-slate-500">منهج العلوم المصري 2026/2027</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${db.stages.map((stage, sIdx) => {
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            ${orderedStages.map((stage) => {
               const total = db.scientists.filter(s => s.stageId === stage.id).length;
               const unlocked = db.scientists.filter(s => s.stageId === stage.id && progress.unlockedIds.includes(s.id)).length;
               const pct = total ? Math.round((unlocked / total) * 100) : 0;
-              const worldIcon = sIdx === 0 ? '🌱' : '🔭';
+              const isPrimary = stage.id === 'primary';
+              const worldIcon = isPrimary ? '🌱' : '🔭';
+              const isMyStage = progress.studentStageId === stage.id;
               return `
-                <button type="button" data-stage-id="${stage.id}" class="stage-card game-card text-right rounded-3xl p-5 flex flex-col justify-between gap-4">
-                  <div class="space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-br ${stage.accentBg} text-white text-xs font-black shadow-sm">
-                        <span>${worldIcon}</span> ${stage.grades.length} صفوف دراسية
-                      </span>
-                      <span class="text-xs font-black px-2.5 py-1 rounded-full border ${stage.badgeColor}">⭐ ${unlocked}/${total}</span>
+                <div class="game-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 ${isMyStage ? 'ring-4 ring-[#10B981]/30 border-[#10B981]' : ''}">
+                  <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-2">
+                        <span class="w-12 h-12 rounded-2xl bg-gradient-to-br ${stage.accentBg} text-white text-2xl flex items-center justify-center shadow-md">${worldIcon}</span>
+                        <div>
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-xl sm:text-2xl font-black text-navy-800">${stage.name}</h3>
+                            ${isMyStage ? `<span class="text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full">⭐ مرحلتك</span>` : ''}
+                          </div>
+                          <p class="text-xs text-slate-500 font-bold mt-0.5">${isPrimary ? 'الصف الرابع • الخامس • السادس الابتدائي' : 'الصف الأول • الثاني • الثالث الإعدادي'}</p>
+                        </div>
+                      </div>
+                      <span class="text-xs font-black px-3 py-1 rounded-full border ${stage.badgeColor}">⭐ ${unlocked}/${total}</span>
                     </div>
-                    <div>
-                      <h3 class="text-xl font-black text-navy-800">${stage.name}</h3>
-                      <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${stage.subtitle}</p>
+
+                    <!-- 1-Tap Direct Grade Buttons (Saves a Step for Students!) -->
+                    <div class="bg-[#F6FAFD] border border-slate-200/80 rounded-2xl p-3 space-y-2">
+                      <div class="text-xs font-extrabold text-slate-600">👇 اضغط على صفّك للدخول مباشرةً:</div>
+                      <div class="grid grid-cols-3 gap-2">
+                        ${stage.grades.map(g => {
+                          const isMyGrade = progress.studentGradeId === g.id;
+                          const cleanShort = g.short.replace(/\s*\(.*?\)/g, '');
+                          return `
+                            <button type="button" data-direct-stage="${stage.id}" data-direct-grade="${g.id}"
+                              class="direct-grade-btn py-2.5 px-2 rounded-xl font-black text-xs sm:text-sm text-center transition border-2 ${
+                                isMyGrade
+                                  ? 'btn-3d btn-3d-gold'
+                                  : 'bg-white hover:bg-emerald-50 border-slate-200 hover:border-[#10B981] text-navy-800 shadow-sm'
+                              }">
+                              ${isMyGrade ? '⭐ ' : ''}${esc(cleanShort)}
+                            </button>`;
+                        }).join('')}
+                      </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${stage.grades.map(g => `<span class="text-[11px] font-extrabold bg-[#F6FAFD] border border-slate-200 text-navy-800 px-2.5 py-1 rounded-xl">${g.short}</span>`).join('')}
-                    </div>
+
                     <div class="space-y-1">
-                      <div class="flex justify-between text-[11px] font-bold text-slate-500"><span>تقدمك في المرحلة</span><span class="font-latin text-[#0D9488]">${pct}%</span></div>
-                      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-gradient-to-l from-[#10B981] to-[#0D9488] rounded-full transition-all" style="width:${pct}%"></div></div>
+                      <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                        <span>تقدمك في المرحلة</span>
+                        <span class="font-latin text-[#0D9488]">${pct}%</span>
+                      </div>
+                      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full bg-gradient-to-l from-[#10B981] to-[#0D9488] rounded-full transition-all" style="width:${pct}%"></div>
+                      </div>
                     </div>
                   </div>
-                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-black text-[#0D9488]">
-                    <span>🚀 افتح عالم ${stage.name}</span><span>←</span>
-                  </div>
-                </button>`;
+
+                  <button type="button" data-stage-id="${stage.id}" class="stage-card btn-3d ${isPrimary ? 'btn-3d-gold' : 'btn-3d-emerald'} w-full py-3 px-4 rounded-2xl flex items-center justify-between text-sm font-black">
+                    <span>📚 عرض كل صفوف ${stage.name}</span>
+                    <span>←</span>
+                  </button>
+                </div>`;
             }).join('')}
           </div>
         </div>
 
-        <!-- Trophy Shelf (10 Verifiable Badges) + Favorites -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-8 bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-3.5 shadow-sm">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h2 class="text-base font-black text-navy-800 flex items-center gap-1.5"><span>🏆</span> رف الشارات العشر القابلة للتحقق (${earnedBadges}/${badges.length})</h2>
-              <button id="openAssessFromBadges" type="button" class="text-xs font-extrabold text-[#0D9488] hover:underline">عرض التقييمات والتفاصيل ←</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              ${badges.map(b => `
-                <div class="p-2.5 rounded-2xl border-2 text-center transition space-y-1 ${b.unlocked ? 'bg-amber-50 border-[#F59E0B] shadow-sm pop-in' : 'bg-[#F6FAFD] border-slate-200 opacity-85'}">
-                  <div class="text-2xl ${b.unlocked ? '' : 'grayscale opacity-55'}">${b.icon}</div>
-                  <div class="text-[11px] font-extrabold text-navy-800 leading-tight">${esc(b.title)}</div>
-                  <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${b.unlocked ? 'bg-[#10B981]' : 'bg-navy-600'}" style="width:${b.pct}%"></div></div>
-                  <div class="text-[10px] font-black font-latin ${b.unlocked ? 'text-emerald-700' : 'text-slate-500'}">${Math.min(b.current, b.target)}/${b.target} ${b.unlocked ? '✓' : ''}</div>
-                </div>`).join('')}
-            </div>
-          </div>
+        <!-- 2. PLAY & DAILY CHALLENGE (Right Below Stages — Big Visual Cards) -->
+        <div class="space-y-3 pt-1">
+          <h2 class="text-lg sm:text-xl font-black text-navy-800 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-amber-500 text-[#0F294A] text-sm font-black flex items-center justify-center shadow-sm">2</span>
+            العب وتحدَّ نفسك
+          </h2>
 
-          <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-3 shadow-sm">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-black text-navy-800">⭐ علمائي المفضلون (${favScis.length})</h2>
-              ${favScis.length ? `<button id="viewAllFavsBtn" type="button" class="text-xs font-bold text-[#0D9488] hover:underline">عرض الكل</button>` : ''}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Stage-Personalized Daily Quest Card -->
+            ${dailySci ? `
+              <div class="lg:col-span-5 hero-arena text-white rounded-3xl p-5 border-2 border-[#F59E0B]/60 shadow-lg flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-black bg-[#F59E0B] text-[#0F294A] px-3 py-1 rounded-full">🎯 تحدّي اليوم (${esc(dailyScopeLabel)})</span>
+                  ${dailyDone ? `<span class="text-xs font-black text-emerald-300">✓ أنجزته اليوم!</span>` : `<span class="text-xs font-black text-amber-200">+30 نقطة هدية</span>`}
+                </div>
+                <div class="flex items-center gap-3.5">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#FBBF24] shrink-0 bg-navy-900 shadow-md">
+                    ${renderAvatar(dailySci, 'w-full h-full')}
+                  </div>
+                  <div class="flex-1 min-w-0 text-right">
+                    <div class="text-base sm:text-lg font-black text-white">${esc(dailySci.nameAr)}</div>
+                    <div class="text-xs text-emerald-200 font-bold mt-0.5 line-clamp-2">${esc(dailySci.title)}</div>
+                  </div>
+                </div>
+                <button id="dailyQuestBtn" type="button" data-daily-sci="${dailySci.id}" class="btn-3d btn-3d-gold w-full py-3 rounded-2xl text-sm font-black">
+                  🚀 ابدأ تحدّي اليوم ←
+                </button>
+              </div>` : ''}
+
+            <!-- 3 Simple Big Game / Explore Buttons -->
+            <div class="${dailySci ? 'lg:col-span-7' : 'lg:col-span-12'} grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <button id="randomChallengeBtn" type="button" class="game-card rounded-3xl p-4 sm:p-5 text-center flex flex-col items-center justify-between gap-2.5 bg-amber-50/50 border-amber-200">
+                <span class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FBBF24] to-[#F59E0B] text-[#0F294A] text-3xl flex items-center justify-center shadow">🎲</span>
+                <div>
+                  <div class="text-base font-black text-navy-800">التحدّي العشوائي</div>
+                  <p class="text-xs text-slate-500 font-bold mt-0.5">خمّن العالم من الأدلة واكسب نقاط</p>
+                </div>
+                <span class="btn-3d btn-3d-gold w-full py-2 rounded-xl text-xs font-black">العب الآن ←</span>
+              </button>
+
+              <button id="homeGamesHubBtn" type="button" class="game-card rounded-3xl p-4 sm:p-5 text-center flex flex-col items-center justify-between gap-2.5 bg-emerald-50/50 border-emerald-200">
+                <span class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#0D9488] text-white text-3xl flex items-center justify-center shadow">🎮</span>
+                <div>
+                  <div class="text-base font-black text-navy-800">ساحة الألعاب</div>
+                  <p class="text-xs text-slate-500 font-bold mt-0.5">5 ألعاب مسلّية: عجلة، ذاكرة، سرعة</p>
+                </div>
+                <span class="btn-3d btn-3d-emerald w-full py-2 rounded-xl text-xs font-black">افتح الألعاب ←</span>
+              </button>
+
+              <button id="homeMapBtn" type="button" class="game-card rounded-3xl p-4 sm:p-5 text-center flex flex-col items-center justify-between gap-2.5 bg-sky-50/50 border-sky-200">
+                <span class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-600 text-white text-3xl flex items-center justify-center shadow">🗺️</span>
+                <div>
+                  <div class="text-base font-black text-navy-800">خريطة العلماء</div>
+                  <p class="text-xs text-slate-500 font-bold mt-0.5">شاهد كل العلماء الـ ${db.scientists.length} في مكان واحد</p>
+                </div>
+                <span class="btn-3d btn-3d-sky w-full py-2 rounded-xl text-xs font-black">افتح الخريطة ←</span>
+              </button>
             </div>
-            ${favScis.length === 0
-              ? `<div class="p-6 rounded-2xl bg-[#F6FAFD] border-2 border-dashed border-slate-200 text-center text-xs text-slate-500 font-bold leading-relaxed">اضغط على أيقونة النجمة ⭐ داخل بطاقة أي عالم لحفظه هنا والرجوع إليه مع ملاحظاتك الشخصية!</div>`
-              : `<div class="space-y-2">
-                  ${favScis.slice(0, 4).map(s => `
-                    <button type="button" data-quick-sci="${s.id}" class="quick-sci-btn w-full text-right p-2.5 rounded-2xl bg-amber-50/75 hover:bg-amber-100 border border-amber-200 flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <div class="text-xs font-black text-navy-800 truncate">⭐ ${esc(s.nameAr)}</div>
-                        <div class="text-[11px] text-slate-600 truncate">${progress.notes[s.id] ? `📝 ${esc(progress.notes[s.id])}` : esc(s.title)}</div>
-                      </div>
-                      <span class="text-xs font-black text-[#0D9488] shrink-0">فتح ←</span>
-                    </button>`).join('')}
-                </div>`}
           </div>
         </div>
 
-        <!-- Latest Discoveries + 5 Science Tracks Progress -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-3 shadow-sm">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-black text-navy-800">📜 سجل آخر الاكتشافات</h2>
-              <button id="openMapFromRecentBtn" type="button" class="text-xs font-extrabold text-[#0D9488] hover:underline">خريطة اكتشافاتي ←</button>
+        <!-- 3. SIMPLE QUICK SEARCH (Clean White Card) -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-base sm:text-lg font-black text-navy-800 flex items-center gap-2">
+              <span>🔍</span> ابحث عن عالم أو درس بسرعة
+            </h2>
+            <button id="showAllBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-black text-[#0D9488]">
+              عرض كل العلماء (${db.scientists.length}) ←
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input id="homeSearchInput" type="text" value="${esc(state.searchQuery)}" placeholder="اكتب اسم العالم أو التجربة (مثل: نيوتن، الضوء، الكهرباء)..."
+              class="flex-1 rounded-2xl bg-[#F6FAFD] border-2 border-slate-200 text-[#0F294A] placeholder-slate-400 px-4 py-3 text-sm font-bold focus:outline-none focus:border-[#0D9488]" />
+            <button id="homeSearchBtn" type="button" class="btn-3d btn-3d-emerald px-5 py-3 rounded-2xl text-sm font-black shrink-0">ابحث</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 ml-1">تصفّح حسب المجال:</span>
+            ${quickFilterChips.map(ch => `
+              <button type="button" data-home-filter="${ch.key}" class="home-domain-chip px-3 py-1.5 rounded-full bg-[#F6FAFD] hover:bg-emerald-50 border border-slate-200 hover:border-[#10B981] text-xs font-extrabold text-navy-800 transition">
+                ${ch.label}
+              </button>`).join('')}
+          </div>
+        </div>
+
+        <!-- 4. MY PROGRESS & BADGES SUMMARY (Simple & Calm at the Bottom) -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 text-2xl flex items-center justify-center">🏆</span>
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-navy-800">إنجازاتي وشاراتي — ${rank.title}</h2>
+                <p class="text-xs font-bold text-slate-500">${rank.next}</p>
+              </div>
             </div>
-            ${recentScis.length === 0
-              ? `<p class="text-xs text-slate-500 font-bold bg-[#F6FAFD] p-4 rounded-2xl text-center leading-relaxed">ابدأ مهمتك الأولى الآن باختيار مرحلة دراسية أو تجربة التحدّي العشوائي!</p>`
-              : `<div class="flex flex-wrap gap-2">
-                  ${recentScis.map(s => `<button type="button" data-quick-sci="${s.id}" class="quick-sci-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-navy-800">🔓 ${esc(s.nameAr)}</button>`).join('')}
-                </div>`}
+            <button id="homeAssessmentsBtn" type="button" class="btn-3d btn-3d-navy px-4 py-2 rounded-2xl text-xs font-black">
+              🏆 عرض شاراتي وتقييماتي (${earnedBadges}/${badges.length}) ←
+            </button>
           </div>
 
-          <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-3 shadow-sm">
-            <h2 class="text-base font-black text-navy-800">📈 التقدم عبر مسارات العلوم الخمسة</h2>
-            <div class="space-y-2.5">
-              ${domainList.map(d => {
-                const inDom = db.scientists.filter(s => s.domain === d.key);
-                const doneDom = inDom.filter(s => progress.unlockedIds.includes(s.id));
-                const p = inDom.length ? Math.round((doneDom.length / inDom.length) * 100) : 0;
-                return `
-                  <div class="space-y-1">
-                    <div class="flex justify-between text-xs font-bold">
-                      <span>${d.label}</span>
-                      <span class="font-latin text-slate-600">${doneDom.length}/${inDom.length} (${p}%)</span>
-                    </div>
-                    <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                      <div class="h-full ${d.color} rounded-full transition-all" style="width:${p}%"></div>
-                    </div>
-                  </div>`;
-              }).join('')}
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full xp-bar-fill rounded-full transition-all duration-500" style="width:${Math.max(4, overallPct)}%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-[#F6FAFD] rounded-2xl p-3 border border-slate-200">
+              <div class="text-lg sm:text-xl font-black text-amber-600 font-latin">${progress.points}</div>
+              <div class="text-xs text-slate-600 font-bold">⭐ نقاطي</div>
+            </div>
+            <div class="bg-[#F6FAFD] rounded-2xl p-3 border border-slate-200">
+              <div class="text-lg sm:text-xl font-black text-[#0D9488] font-latin">${progress.unlockedIds.length}/${db.scientists.length}</div>
+              <div class="text-xs text-slate-600 font-bold">🔬 علماء اكتشفتهم</div>
+            </div>
+            <div class="bg-[#F6FAFD] rounded-2xl p-3 border border-slate-200">
+              <div class="text-lg sm:text-xl font-black text-sky-600 font-latin">${(progress.completedLabs || []).length}</div>
+              <div class="text-xs text-slate-600 font-bold">🧪 تجارب نفّذتها</div>
             </div>
           </div>
+
+          ${(favScis.length > 0 || recentScis.length > 0) ? `
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              ${favScis.length > 0 ? `<span class="text-xs font-black text-amber-700">⭐ المفضلة:</span>` + favScis.slice(0, 4).map(s => `<button type="button" data-quick-sci="${s.id}" class="quick-sci-btn px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-extrabold text-navy-800">⭐ ${esc(s.nameAr)}</button>`).join('') : ''}
+              ${recentScis.length > 0 ? `<span class="text-xs font-black text-emerald-700 mr-2">📜 آخر ما فتحته:</span>` + recentScis.slice(0, 4).map(s => `<button type="button" data-quick-sci="${s.id}" class="quick-sci-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-extrabold text-navy-800">${esc(s.nameAr)}</button>`).join('') : ''}
+            </div>` : ''}
         </div>
 
         ${window.PDMediaLib ? window.PDMediaLib.renderAttachmentCards(
           window.PDMediaLib.getAssetsFor(db, 'general'),
           '📚 مكتبة المعلم (فيديوهات وملفات تعليمية إضافية)'
         ) : ''}
+
+        <!-- Quiet Bottom Bar for Teacher & Project Info (Keeps Student Screen Super Clean!) -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs">
+          <button id="homeDemoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-600 font-bold">🎤 جولة العرض السريع</button>
+          <button id="homeAboutBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold">ℹ️ عن المشروع والفريق</button>
+          <button id="homeTeacherBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold">🔐 لوحة المعلم</button>
+        </div>
       </section>`;
   }
 
@@ -911,31 +900,41 @@
     if (!stage) return renderStagesView();
     return `
       <section class="fade-in space-y-5">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <button id="backBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-navy-800 mb-1">→ العودة للرئيسية</button>
-            <h2 class="text-xl sm:text-2xl font-black text-navy-800">🎯 اختر صفك الدراسي — ${stage.name}</h2>
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="space-y-1.5">
+            <button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">
+              <span>→</span> رجوع للمراحل الدراسية
+            </button>
+            <h2 class="text-xl sm:text-2xl font-black text-navy-800">🎯 اختر صفّك الدراسي — ${stage.name}</h2>
           </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           ${stage.grades.map((grade, i) => {
             const total = db.scientists.filter(s => s.gradeId === grade.id).length;
             const unlocked = db.scientists.filter(s => s.gradeId === grade.id && progress.unlockedIds.includes(s.id)).length;
             const pct = total ? Math.round((unlocked / total) * 100) : 0;
+            const t1Count = grade.units.filter(u => (u.term || 1) === 1).length;
+            const t2Count = grade.units.filter(u => u.term === 2).length;
             return `
-              <div class="game-card rounded-3xl p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-3">
-                    <span class="w-10 h-10 rounded-2xl bg-gradient-to-br ${stage.accentBg} text-white font-latin font-black text-base flex items-center justify-center shadow-sm">${i + 1}</span>
-                    <span class="text-xs font-black px-2.5 py-1 rounded-full border ${stage.badgeColor}">⭐ ${unlocked}/${total}</span>
+              <div data-card-grade="${grade.id}" class="grade-card-box game-card cursor-pointer rounded-3xl p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br ${stage.accentBg} text-white font-latin font-black text-lg flex items-center justify-center shadow-sm">${i + 1}</span>
+                    <span class="text-xs font-black px-3 py-1 rounded-full border ${stage.badgeColor}">⭐ ${unlocked}/${total} عالم</span>
                   </div>
-                  <h3 class="text-xl font-black text-navy-800 mb-2">${grade.name}</h3>
-                  <ul class="space-y-1 text-xs text-slate-600 mb-3">${grade.units.slice(0, 4).map(u => `<li class="truncate">• ${esc(u.title)}</li>`).join('')}</ul>
-                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-[#10B981] rounded-full" style="width:${pct}%"></div></div>
+                  <h3 class="text-xl font-black text-navy-800">${grade.name}</h3>
+                  <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                    <span class="px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">📘 ترم أول (${t1Count} وحدات)</span>
+                    <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">📗 ترم ثانٍ (${t2Count} وحدات)</span>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-bold text-slate-500"><span>تقدمك</span><span class="font-latin text-[#0D9488]">${pct}%</span></div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-[#10B981] rounded-full" style="width:${pct}%"></div></div>
+                  </div>
                 </div>
                 <div class="space-y-2 pt-3 border-t border-slate-100">
-                  <button type="button" data-grade-id="${grade.id}" class="grade-card btn-3d btn-3d-navy w-full py-2.5 rounded-2xl text-xs font-black">🚀 دخول الترمين والوحدات ←</button>
-                  <button type="button" data-grade-quiz="${grade.id}" class="grade-quiz-btn btn-3d btn-3d-gold w-full py-2 rounded-2xl text-xs font-black">🏆 تحدّي مراجعة شاملة للصف</button>
+                  <button type="button" data-grade-id="${grade.id}" class="grade-card btn-3d btn-3d-emerald w-full py-3 rounded-2xl text-xs sm:text-sm font-black">📚 افتح وحدات الصف ←</button>
+                  <button type="button" data-grade-quiz="${grade.id}" class="grade-quiz-btn w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-navy-800 text-xs font-black">🏆 اختبار مراجعة الصف</button>
                 </div>
               </div>`;
           }).join('')}
@@ -954,19 +953,26 @@
     return `
       <section class="fade-in space-y-5">
         <div class="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <button id="backBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-navy-800 mb-1">→ العودة لصفوف ${stage.name}</button>
-            <h2 class="text-xl sm:text-2xl font-black text-navy-800">📚 ${grade.name} — اختر الفصل الدراسي والوحدة</h2>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">
+                <span>→</span> صفوف ${stage.name}
+              </button>
+              <button id="backToHomeShortcutBtn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-800 text-xs font-bold">
+                🏠 المراحل
+              </button>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-navy-800">📚 ${grade.name} — اختر الترم ثم اضغط على الوحدة</h2>
           </div>
-          <button type="button" id="gradeReviewShortcutBtn" class="btn-3d btn-3d-gold px-4 py-2 rounded-2xl text-xs font-black">🏆 تحدّي مراجعة شاملة للصف</button>
+          <button type="button" id="gradeReviewShortcutBtn" class="btn-3d btn-3d-gold px-4 py-2.5 rounded-2xl text-xs font-black">🏆 اختبار مراجعة الصف</button>
         </div>
 
         <div class="grid grid-cols-2 gap-3 bg-white p-2 rounded-2xl border-2 border-slate-200 shadow-sm">
-          <button type="button" data-select-term="1" class="term-tab-btn py-3 px-4 rounded-xl font-black text-sm sm:text-base transition ${state.selectedTerm === 1 ? 'btn-3d btn-3d-navy' : 'text-slate-600 hover:bg-slate-50'}">
-            📘 الفصل الدراسي الأول (${t1Units.length} وحدات)
+          <button type="button" data-select-term="1" class="term-tab-btn py-3.5 px-4 rounded-xl font-black text-sm sm:text-base transition ${state.selectedTerm === 1 ? 'btn-3d btn-3d-navy' : 'text-slate-600 hover:bg-slate-50'}">
+            📘 الترم الأول (${t1Units.length} وحدات)
           </button>
-          <button type="button" data-select-term="2" class="term-tab-btn py-3 px-4 rounded-xl font-black text-sm sm:text-base transition ${state.selectedTerm === 2 ? 'btn-3d btn-3d-emerald' : 'text-slate-600 hover:bg-slate-50'}">
-            📗 الفصل الدراسي الثاني (${t2Units.length} وحدات)
+          <button type="button" data-select-term="2" class="term-tab-btn py-3.5 px-4 rounded-xl font-black text-sm sm:text-base transition ${state.selectedTerm === 2 ? 'btn-3d btn-3d-emerald' : 'text-slate-600 hover:bg-slate-50'}">
+            📗 الترم الثاني (${t2Units.length} وحدات)
           </button>
         </div>
 
@@ -976,27 +982,27 @@
             const lessons = getLessonsForUnit(unit.id);
             const unlocked = list.filter(s => progress.unlockedIds.includes(s.id)).length;
             return `
-              <div class="game-card rounded-3xl p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-xs font-black px-3 py-1 rounded-full bg-navy-800 text-white">وحدة ${idx + 1} • ${state.selectedTerm === 1 ? 'ترم أول' : 'ترم ثانٍ'}</span>
+              <div data-card-unit="${unit.id}" class="unit-card-box game-card cursor-pointer rounded-3xl p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-black px-3 py-1 rounded-full bg-navy-800 text-white">الوحدة ${idx + 1}</span>
                     <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${stage.badgeColor}">
-                      ${list.length > 0 ? `⭐ ${unlocked}/${list.length} عالم` : `📖 ${lessons.length} درس وأنشطة`}
+                      ${list.length > 0 ? `👨‍🔬 ${unlocked}/${list.length} عالم` : `📖 ${lessons.length} دروس`}
                     </span>
                   </div>
-                  <h3 class="text-lg font-black text-navy-800 mb-1">${esc(unit.title)}</h3>
-                  <p class="text-xs sm:text-sm text-slate-600 mb-3">${esc(unit.desc || '')}</p>
-                  <div class="flex flex-wrap gap-1.5">
+                  <h3 class="text-lg sm:text-xl font-black text-navy-800">${esc(unit.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${esc(unit.desc || '')}</p>
+                  <div class="flex flex-wrap gap-1.5 pt-0.5">
                     ${list.length > 0
                       ? list.map(s => isUnlocked(s.id)
-                          ? `<span class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">⭐ ${esc(s.nameAr)}</span>`
-                          : `<span class="text-xs font-bold bg-[#F6FAFD] text-navy-800 border border-slate-200 px-2.5 py-1 rounded-lg">🔬 ${esc(s.nameAr)}</span>`).join('')
-                      : `<span class="text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-lg">📘 وحدة تطبيقية — دروس وأنشطة واختبار وحدة</span>`}
+                          ? `<span class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl">⭐ ${esc(s.nameAr)}</span>`
+                          : `<span class="text-xs font-bold bg-[#F6FAFD] text-navy-800 border border-slate-200 px-2.5 py-1 rounded-xl">👨‍🔬 ${esc(s.nameAr)}</span>`).join('')
+                      : `<span class="text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-xl">📘 دروس وتجارب واختبار</span>`}
                   </div>
                 </div>
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <button type="button" data-unit-id="${unit.id}" class="unit-card btn-3d btn-3d-emerald flex-1 py-2 rounded-2xl text-xs font-black">دخول الوحدة والدروس ←</button>
-                  <button type="button" data-unit-quiz="${unit.id}" class="unit-quiz-btn btn-3d btn-3d-gold px-3.5 py-2 rounded-2xl text-xs font-black">📝 اختبار</button>
+                  <button type="button" data-unit-id="${unit.id}" class="unit-card btn-3d btn-3d-emerald flex-1 py-2.5 rounded-2xl text-xs sm:text-sm font-black">🚀 افتح الوحدة ←</button>
+                  <button type="button" data-unit-quiz="${unit.id}" class="unit-quiz-btn btn-3d btn-3d-gold px-4 py-2.5 rounded-2xl text-xs font-black">📝 اختبار</button>
                 </div>
               </div>`;
           }).join('')}
@@ -1016,41 +1022,44 @@
     return `
       <section class="fade-in space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <button id="backBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-navy-800 mb-1">→ العودة لوحدات ${grade.name}</button>
+          <div class="space-y-1.5">
+            <button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">
+              <span>→</span> رجوع لوحدات ${grade.name}
+            </button>
             <h2 class="text-xl sm:text-2xl font-black text-navy-800">${esc(unit.title)}</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${esc(unit.desc || '')}</p>
+            <p class="text-xs sm:text-sm text-slate-600">${esc(unit.desc || '')}</p>
           </div>
-          <button id="openUnitQuizTopBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-navy-900 text-xs sm:text-sm font-black shadow-sm">📝 ابدأ اختبار الوحدة</button>
+          <button id="openUnitQuizTopBtn" type="button" class="btn-3d btn-3d-gold px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black">📝 اختبار الوحدة</button>
+        </div>
+
+        <!-- Scientists First When Available so Kids Jump Right Into Playing! -->
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-black text-navy-800">👨‍🔬 علماء هذه الوحدة (${list.length})</h3>
+          ${list.length === 0
+            ? `<div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 space-y-2">
+                 <div class="text-sm sm:text-base font-black text-navy-800">📘 هذه وحدة دروس وأنشطة عملية ممتعة!</div>
+                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-semibold">لا يوجد عالم محدد مقرر في هذه الوحدة بالمنهج — اقرأ ملخص الدرس بالأسفل ثم جرّب «اختبار الوحدة» لتكسب النقاط!</p>
+               </div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${list.map((s, i) => renderScientistCard(s, i)).join('')}</div>`}
         </div>
 
         ${lessons.length > 0 ? `
           <div class="space-y-3">
-            <h3 class="text-base font-black text-navy-800">📖 دروس الوحدة والأنشطة المنهجية</h3>
+            <h3 class="text-base sm:text-lg font-black text-navy-800">📖 ملخص دروس الوحدة</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${lessons.map(l => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                <div class="game-card rounded-3xl p-5 space-y-3">
                   <div class="flex items-start justify-between gap-2">
-                    <h4 class="text-sm sm:text-base font-black text-navy-800">${esc(l.title)}</h4>
-                    <button type="button" data-open-lesson="${l.id}" class="open-lesson-btn px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-extrabold shrink-0">افتح الدرس ←</button>
+                    <h4 class="text-base font-black text-navy-800">${esc(l.title)}</h4>
+                    <button type="button" data-open-lesson="${l.id}" class="open-lesson-btn btn-3d btn-3d-navy px-3.5 py-2 rounded-xl text-xs font-black shrink-0">📖 افتح الدرس ←</button>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    ${(l.concepts || []).map(c => `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-[#0D9488] border border-emerald-200 text-[11px] font-bold">${esc(c)}</span>`).join('')}
+                    ${(l.concepts || []).map(c => `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-[#0D9488] border border-emerald-200 text-xs font-bold">${esc(c)}</span>`).join('')}
                   </div>
-                  <p class="text-xs text-slate-600">${esc((l.objectives && l.objectives[0]) || '')}</p>
+                  <p class="text-xs text-slate-600 font-semibold">${esc((l.objectives && l.objectives[0]) || '')}</p>
                 </div>`).join('')}
             </div>
           </div>` : ''}
-
-        <div class="space-y-3">
-          <h3 class="text-base font-black text-navy-800">👨‍🔬 العلماء المرتبطون بهذه الوحدة (${list.length})</h3>
-          ${list.length === 0
-            ? `<div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-6 space-y-2">
-                 <div class="text-sm font-black text-navy-800">📘 لا يرتبط بهذه الوحدة عالم محدد في المنهج المصري 2026/2027</div>
-                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">حرصًا على الدقة المنهجية وعدم اختلاق ارتباطات غير صحيحة، تعرض لك هذه الوحدة دروسها الكاملة وأهدافها وأنشطتها العملية أعلاه، ويمكنك الآن حل «اختبار الوحدة» لقياس فهمك.</p>
-               </div>`
-            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${list.map((s, i) => renderScientistCard(s, i)).join('')}</div>`}
-        </div>
       </section>`;
   }
 
@@ -1063,25 +1072,27 @@
     return `
       <section class="fade-in max-w-4xl mx-auto space-y-5">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <button id="backBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-navy-800">→ العودة إلى الوحدة</button>
+          <button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">
+            <span>→</span> رجوع للوحدة
+          </button>
           <span class="px-3 py-1 rounded-full bg-navy-800 text-white text-xs font-bold">${grade ? grade.name : ''} • الترم ${les.term || 1}</span>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 space-y-5">
+        <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-lg p-6 space-y-5">
           <div>
-            <span class="text-xs font-extrabold text-[#0D9488]">📖 بطاقة الدرس المنهجي</span>
+            <span class="text-xs font-extrabold text-[#0D9488]">📖 ملخص الدرس المبسّط</span>
             <h2 class="text-2xl font-black text-navy-800 mt-1">${esc(les.title)}</h2>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2">
-              <h3 class="text-sm font-black text-emerald-900">🎯 الأهداف التعليمية</h3>
-              <ul class="space-y-1.5 text-xs sm:text-sm text-navy-800">
+              <h3 class="text-sm font-black text-emerald-900">🎯 ماذا سنتعلّم؟</h3>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-navy-800 font-semibold">
                 ${(les.objectives || []).map(o => `<li>• ${esc(o)}</li>`).join('')}
               </ul>
             </div>
             <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
-              <h3 class="text-sm font-black text-amber-900">🧩 المفاهيم الأساسية</h3>
+              <h3 class="text-sm font-black text-amber-900">🧩 كلمات مهمة</h3>
               <div class="flex flex-wrap gap-2">
                 ${(les.concepts || []).map(c => `<span class="px-3 py-1 rounded-xl bg-white border border-amber-300 text-xs font-extrabold text-navy-800">${esc(c)}</span>`).join('')}
               </div>
@@ -1089,8 +1100,8 @@
           </div>
 
           <div class="bg-[#F6FAFD] border border-slate-200 rounded-2xl p-4 space-y-2">
-            <h3 class="text-sm font-black text-navy-800">🧪 الأنشطة والتجارب الصفية</h3>
-            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+            <h3 class="text-sm font-black text-navy-800">🧪 أنشطة وتجارب الدرس</h3>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 font-semibold">
               ${(les.activities || []).map(a => `<li>• ${esc(a)}</li>`).join('')}
             </ul>
             ${les.experimentNote ? `<p class="text-xs font-bold text-[#0D9488] pt-1">${esc(les.experimentNote)}</p>` : ''}
@@ -1098,11 +1109,11 @@
 
           ${linkedScis.length > 0 ? `
             <div class="space-y-2.5">
-              <h3 class="text-sm font-black text-navy-800">👨‍🔬 العلماء المرتبطون بهذا الدرس</h3>
+              <h3 class="text-sm font-black text-navy-800">👨‍🔬 ابدأ مغامرة العالم المرتبط بالدرس:</h3>
               <div class="flex flex-wrap gap-2.5">
                 ${linkedScis.map(s => `
-                  <button type="button" data-open-sci="${s.id}" class="lesson-sci-btn px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-black">
-                    ${isUnlocked(s.id) ? '⭐' : '🔬'} ${esc(s.nameAr)} ←
+                  <button type="button" data-open-sci="${s.id}" class="lesson-sci-btn btn-3d btn-3d-emerald px-5 py-3 rounded-2xl text-xs sm:text-sm font-black">
+                    ${isUnlocked(s.id) ? '⭐' : '🚀'} ${esc(s.nameAr)} ←
                   </button>`).join('')}
               </div>
             </div>` : ''}
@@ -1114,14 +1125,13 @@
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs text-slate-500"><strong>المراجع:</strong> ${(les.references || []).map(r => esc(r.title)).join(' | ')}</div>
-            <button id="lessonUnitQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-navy-900 text-xs font-black">📝 اختبر فهمك في هذه الوحدة</button>
+            <button id="lessonUnitQuizBtn" type="button" class="btn-3d btn-3d-gold px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black">📝 اختبر فهمك في الوحدة</button>
           </div>
         </div>
       </section>`;
   }
 
   function renderScientistCard(sci, idxInUnit = 0) {
-    const stage = getStage(sci.stageId);
     const grade = getGrade(sci.stageId, sci.gradeId);
     const unlocked = isUnlocked(sci.id);
     const fav = isFavorite(sci.id);
@@ -1130,13 +1140,13 @@
     const firstClue = (sci.clues && sci.clues[0]) ? sci.clues[0] : `عالم بارز في ${sci.field}`;
 
     return `
-      <article class="card-hover bg-white rounded-2xl border-2 ${unlocked ? 'border-emerald-300' : 'border-slate-200'} overflow-hidden flex flex-col">
+      <article class="game-card rounded-3xl ${unlocked ? 'border-emerald-300' : 'border-slate-200'} overflow-hidden flex flex-col">
         <div class="relative aspect-square bg-navy-900 overflow-hidden cursor-pointer open-sci-trigger" data-sci-id="${sci.id}">
           ${renderAvatar(sci, 'w-full h-full')}
           <span class="absolute top-3 right-3 text-[11px] font-extrabold ${unlocked ? 'bg-[#10B981] text-white' : 'bg-navy-900/85 text-amber-300 border border-amber-400/40'} px-2.5 py-1 rounded-full shadow-sm">
             ${mastered ? '🎖️ متقن' : (unlocked ? '⭐ مكتشَف' : `${dm.icon} ${dm.label}`)}
           </span>
-          <button type="button" data-fav-sci="${sci.id}" title="المفضلة" class="fav-card-btn absolute top-3 left-3 w-8 h-8 rounded-full bg-navy-900/75 text-base flex items-center justify-center hover:scale-110">
+          <button type="button" data-fav-sci="${sci.id}" title="حفظ في المفضلة" class="fav-card-btn absolute top-3 left-3 w-9 h-9 rounded-full bg-navy-900/75 text-base flex items-center justify-center hover:scale-110">
             ${fav ? '⭐' : '☆'}
           </button>
           <span class="absolute bottom-3 left-3 text-[11px] font-bold bg-navy-900/85 text-white px-2.5 py-1 rounded-lg">${grade ? esc(grade.short) : esc(sci.years || '')}</span>
@@ -1147,12 +1157,12 @@
             <p class="text-xs font-bold text-[#0D9488] mb-1.5">${esc(sci.title)}</p>
             <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${esc(unlocked ? sci.whoAmI : firstClue)}</p>
           </div>
-          <div class="space-y-1.5">
-            <button type="button" data-sci-id="${sci.id}" class="open-sci-trigger w-full py-2.5 px-4 rounded-xl ${unlocked ? 'bg-navy-800 hover:bg-navy-700 text-white' : 'bg-gradient-to-l from-[#0D9488] to-[#10B981] hover:opacity-95 text-white'} text-xs sm:text-sm font-black shadow-sm">
-              ${unlocked ? '📖 متابعة رحلة العالم (6 مشاهد)' : '🚀 ابدأ رحلة الاكتشاف (6 مشاهد)'}
+          <div class="space-y-2">
+            <button type="button" data-sci-id="${sci.id}" class="open-sci-trigger btn-3d ${unlocked ? 'btn-3d-navy' : 'btn-3d-emerald'} w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-black">
+              ${unlocked ? '🚀 افتح مغامرة العالم ←' : '🚀 ابدأ مغامرة العالم ←'}
             </button>
-            <button type="button" data-replay-sci="${sci.id}" class="replay-sci-btn w-full py-1.5 rounded-lg bg-[#F6FAFD] hover:bg-amber-50 border border-slate-200 text-slate-700 text-xs font-bold">
-              🧩 العب تحدّي هذا العالم
+            <button type="button" data-replay-sci="${sci.id}" class="replay-sci-btn w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-navy-800 text-xs font-extrabold">
+              🧩 العب اللغز مباشرةً
             </button>
           </div>
         </div>
@@ -1359,21 +1369,24 @@
     return `
       <div class="fade-in space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <span class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-full">🧩 المشهد 2 من 6: التحدّي التفاعلي قبل كشف القصة</span>
-          <div class="flex flex-wrap bg-white border border-slate-200 rounded-xl p-1 gap-1 text-[11px] font-extrabold">
-            ${modeTabs.map(mt => `
-              <button type="button" data-switch-game="${mt.id}" class="switch-game-btn px-2.5 py-1 rounded-lg ${ch.gameType === mt.id ? 'bg-navy-800 text-white' : 'text-slate-600 hover:bg-slate-50'}">${mt.label}</button>
-            `).join('')}
+          <span class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-full">🧩 خطوة 2: العب واكتشف سر العالم!</span>
+          <div class="flex items-center flex-wrap gap-2">
+            <div class="flex flex-wrap bg-white border border-slate-200 rounded-xl p-1 gap-1 text-[11px] font-extrabold">
+              ${modeTabs.map(mt => `
+                <button type="button" data-switch-game="${mt.id}" class="switch-game-btn px-2.5 py-1 rounded-lg ${ch.gameType === mt.id ? 'bg-navy-800 text-white' : 'text-slate-600 hover:bg-slate-50'}">${mt.label}</button>
+              `).join('')}
+            </div>
+            ${!ch.solved ? `<button type="button" data-journey-scene="discovery" class="journey-next-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#0D9488] text-xs font-black">📖 تخطّي واقرأ القصة ←</button>` : ''}
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-12">
           <div class="md:col-span-4 bg-navy-900 p-6 flex flex-col items-center justify-center gap-3 text-center">
             <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border-4 ${ch.solved ? 'border-[#10B981]' : 'border-[#F59E0B]/70'} relative shadow-xl">
               ${renderAvatar(sci, 'w-full h-full', ch.gameType === 'detective' ? blurClass : (ch.solved ? 'mystery-clear' : ''))}
               ${!ch.solved && ch.gameType === 'detective' ? `<div class="absolute inset-0 flex items-center justify-center"><div class="w-12 h-12 rounded-2xl bg-[#F59E0B] text-navy-900 text-2xl font-black flex items-center justify-center shadow-lg">؟</div></div>` : ''}
             </div>
-            <p class="text-[11px] text-slate-300 font-semibold">${ch.solved ? `تم فتح بطاقة ${esc(sci.nameAr)}` : 'أنجز التحدّي لكسب النقاط أو انتقل بحرية للقاء العالم'}</p>
+            <p class="text-xs text-slate-200 font-semibold">${ch.solved ? `🎉 فتحت بطاقة ${esc(sci.nameAr)}!` : 'حل اللغز لتكسب نقاطًا أو اضغط تخطّي لقراءة القصة بحرية'}</p>
           </div>
           <div class="md:col-span-8 p-5 sm:p-6 flex flex-col justify-center">${innerBody}</div>
         </div>
@@ -1382,9 +1395,6 @@
 
   // =========================================================
   // 6-SCENE SCIENTIST JOURNEY VIEW
-  // 1) بوابة الاكتشاف | 2) التحدّي | 3) لقاء العالم (العالم يتحدث)
-  // 4) اكتشاف العالم + مساعد الاستكشاف | 5) المختبر الذكي + الفيديو
-  // 6) شهادة الاكتشاف | + اختبر فهمك
   // =========================================================
   function renderDetailView() {
     const sci = getScientist(state.scientistId);
@@ -1402,12 +1412,12 @@
     const voiceInfo = av.getVoiceStatusSummary(sci);
 
     const jScenes = [
-      { id: 'gate',        icon: '🚪', label: '1. بوابة الاكتشاف' },
-      { id: 'challenge',   icon: '🧩', label: '2. التحدّي' },
-      { id: 'meet',        icon: '🎙️', label: '3. لقاء العالم' },
-      { id: 'discovery',   icon: '💡', label: '4. اكتشاف العالم' },
-      { id: 'lab',         icon: '🔬', label: '5. المختبر الذكي' },
-      { id: 'certificate', icon: '🏅', label: '6. الشهادة' }
+      { id: 'gate',        icon: '🚪', label: '1. البداية' },
+      { id: 'challenge',   icon: '🧩', label: '2. اللعبة' },
+      { id: 'meet',        icon: '🎙️', label: '3. اسمعني' },
+      { id: 'discovery',   icon: '🎁', label: '4. الأسرار' },
+      { id: 'lab',         icon: '🧪', label: '5. التجربة' },
+      { id: 'certificate', icon: '🏅', label: '6. شهادتي' }
     ];
 
     const sceneOrder = ['gate', 'challenge', 'meet', 'discovery', 'lab', 'certificate'];
@@ -1765,29 +1775,30 @@
       <section class="fade-in space-y-5">
         <!-- Top Action Bar -->
         <div class="flex items-center justify-between flex-wrap gap-2 no-print">
-          <button id="backBtn" type="button" class="text-xs sm:text-sm font-bold text-navy-700 hover:text-[#0D9488]">→ العودة إلى ${unit ? esc(unit.title.split(':')[0]) : 'الوحدة'}</button>
+          <button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">
+            <span>→</span> رجوع إلى ${unit ? esc(unit.title.split(':')[0]) : 'الوحدة'}
+          </button>
           <div class="flex items-center gap-2 flex-wrap">
-            <button id="toggleFavDetailBtn" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold ${fav ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-700'}">
+            <button id="toggleFavDetailBtn" type="button" class="px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold ${fav ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-700'}">
               ${fav ? '⭐ في المفضلة' : '☆ أضف للمفضلة'}
             </button>
-            <button type="button" data-journey-scene="quiz" class="journey-next-btn px-3 py-1.5 rounded-xl ${state.sciScene === 'quiz' ? 'bg-navy-800 text-white' : 'bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900'} text-xs font-extrabold">
-              📝 اختبر فهمك
+            <button type="button" data-journey-scene="quiz" class="journey-next-btn px-3.5 py-2 rounded-xl ${state.sciScene === 'quiz' ? 'bg-navy-800 text-white' : 'btn-3d btn-3d-gold'} text-xs font-black">
+              📝 اختبار سريع
             </button>
             ${mastered ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black">🎖️ متقن</span>` : ''}
-            <span class="text-xs font-bold px-3 py-1 rounded-full border ${stage ? stage.badgeColor : ''}">${grade ? esc(grade.name) : ''}</span>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-full border ${stage ? stage.badgeColor : ''}">${grade ? esc(grade.name) : ''}</span>
           </div>
         </div>
 
-        <!-- 6-Scene Guided Journey Stepper -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm no-print">
-          <div class="flex items-center justify-between mb-2 px-1 flex-wrap gap-1">
-            <span class="text-xs font-black text-navy-800">🧭 رحلة داخل عالم «${esc(sci.nameAr)}» (6 مشاهد تفاعلية)</span>
-            <span class="text-[11px] font-bold text-slate-500">تنقّل بسلاسة بين المشاهد في أي وقت</span>
+        <!-- 6-Scene Guided Journey Stepper (Big Clear Buttons!) -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-3.5 shadow-sm no-print">
+          <div class="flex items-center justify-between mb-2.5 px-1 flex-wrap gap-1">
+            <span class="text-xs sm:text-sm font-black text-navy-800">🧭 خطوات مغامرة «${esc(sci.nameAr)}» — اضغط على أي خطوة:</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2">
             ${jScenes.map(js => `
-              <button type="button" data-journey-scene="${js.id}" class="journey-step-btn ${state.sciScene === js.id ? 'active' : 'bg-[#F6FAFD] text-slate-700 hover:bg-emerald-50 border-slate-200'} border rounded-xl px-2 py-2.5 text-[11px] font-extrabold transition flex items-center justify-center gap-1">
-                <span>${js.icon}</span><span class="truncate">${js.label}</span>
+              <button type="button" data-journey-scene="${js.id}" class="journey-step-btn ${state.sciScene === js.id ? 'active shadow-md' : 'bg-[#F6FAFD] text-navy-800 hover:bg-emerald-50 border-slate-200'} border-2 rounded-2xl px-2.5 py-3 text-xs font-black transition flex items-center justify-center gap-1.5">
+                <span class="text-base leading-none">${js.icon}</span><span class="truncate">${js.label}</span>
               </button>`).join('')}
           </div>
         </div>
@@ -1799,10 +1810,10 @@
         ${curIdx >= 0 ? `
           <div class="flex items-center justify-between gap-3 pt-2 no-print">
             ${curIdx > 0
-              ? `<button type="button" data-journey-scene="${sceneOrder[curIdx - 1]}" class="journey-next-btn px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-navy-800 text-xs sm:text-sm font-black">→ المشهد السابق</button>`
+              ? `<button type="button" data-journey-scene="${sceneOrder[curIdx - 1]}" class="journey-next-btn btn-3d btn-3d-white px-5 py-3 rounded-2xl text-xs sm:text-sm font-black">→ الخطوة السابقة</button>`
               : `<span></span>`}
             ${curIdx < sceneOrder.length - 1
-              ? `<button type="button" data-journey-scene="${sceneOrder[curIdx + 1]}" class="journey-next-btn px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs sm:text-sm font-black shadow-sm">المشهد التالي ←</button>`
+              ? `<button type="button" data-journey-scene="${sceneOrder[curIdx + 1]}" class="journey-next-btn btn-3d btn-3d-emerald px-6 py-3 rounded-2xl text-xs sm:text-sm font-black">الخطوة التالية ←</button>`
               : `<span></span>`}
           </div>` : ''}
       </section>`;
@@ -2150,16 +2161,20 @@
     } else if (state.view === 'grades') {
       main.innerHTML = renderGradesView();
       document.getElementById('backBtn').addEventListener('click', goToStages);
-      document.querySelectorAll('.grade-card').forEach(b => b.addEventListener('click', () => goToUnits(state.stageId, b.dataset.gradeId)));
-      document.querySelectorAll('.grade-quiz-btn').forEach(b => b.addEventListener('click', () => goToGradeQuiz(state.stageId, b.dataset.gradeQuiz)));
+      document.querySelectorAll('.grade-card-box').forEach(box => box.addEventListener('click', () => goToUnits(state.stageId, box.dataset.cardGrade)));
+      document.querySelectorAll('.grade-card').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); goToUnits(state.stageId, b.dataset.gradeId); }));
+      document.querySelectorAll('.grade-quiz-btn').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); goToGradeQuiz(state.stageId, b.dataset.gradeQuiz); }));
     } else if (state.view === 'units') {
       main.innerHTML = renderUnitsView();
       document.getElementById('backBtn').addEventListener('click', () => goToGrades(state.stageId));
+      const homeSh = document.getElementById('backToHomeShortcutBtn');
+      if (homeSh) homeSh.addEventListener('click', goToStages);
       const grQ = document.getElementById('gradeReviewShortcutBtn');
       if (grQ) grQ.addEventListener('click', () => goToGradeQuiz(state.stageId, state.gradeId));
       document.querySelectorAll('.term-tab-btn').forEach(b => b.addEventListener('click', () => { av.sfxClick(); state.selectedTerm = parseInt(b.dataset.selectTerm, 10); render(); }));
-      document.querySelectorAll('.unit-card').forEach(b => b.addEventListener('click', () => goToScientists(state.stageId, state.gradeId, b.dataset.unitId)));
-      document.querySelectorAll('.unit-quiz-btn').forEach(b => b.addEventListener('click', () => goToUnitQuiz(state.stageId, state.gradeId, b.dataset.unitQuiz)));
+      document.querySelectorAll('.unit-card-box').forEach(box => box.addEventListener('click', () => goToScientists(state.stageId, state.gradeId, box.dataset.cardUnit)));
+      document.querySelectorAll('.unit-card').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); goToScientists(state.stageId, state.gradeId, b.dataset.unitId); }));
+      document.querySelectorAll('.unit-quiz-btn').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); goToUnitQuiz(state.stageId, state.gradeId, b.dataset.unitQuiz); }));
     } else if (state.view === 'scientists') {
       main.innerHTML = renderScientistsView();
       document.getElementById('backBtn').addEventListener('click', () => goToUnits(state.stageId, state.gradeId));
@@ -2214,7 +2229,7 @@
       document.getElementById('backBtn').addEventListener('click', goToStages);
     } else if (state.view === 'unitQuiz') {
       const un = getUnit(state.stageId, state.gradeId, state.unitId);
-      main.innerHTML = `<section class="fade-in max-w-3xl mx-auto space-y-4"><button id="backBtn" type="button" class="text-xs font-bold text-slate-500">→ العودة للوحدة</button><h2 class="text-xl font-black text-navy-800">📝 اختبار الوحدة: ${un ? esc(un.title) : ''}</h2><div id="unitQuizMount"></div></section>`;
+      main.innerHTML = `<section class="fade-in max-w-3xl mx-auto space-y-4"><button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">→ رجوع للوحدة</button><h2 class="text-xl font-black text-navy-800">📝 اختبار الوحدة: ${un ? esc(un.title) : ''}</h2><div id="unitQuizMount"></div></section>`;
       document.getElementById('backBtn').addEventListener('click', () => goToScientists(state.stageId, state.gradeId, state.unitId));
       window.PDQuizzes.mountQuiz(document.getElementById('unitQuizMount'), {
         quizKey: 'unit_' + state.unitId,
@@ -2225,7 +2240,7 @@
       }, { onFinish: recordQuizFinish, onBack: () => goToScientists(state.stageId, state.gradeId, state.unitId) });
     } else if (state.view === 'gradeQuiz') {
       const gr = getGrade(state.stageId, state.gradeId);
-      main.innerHTML = `<section class="fade-in max-w-3xl mx-auto space-y-4"><button id="backBtn" type="button" class="text-xs font-bold text-slate-500">→ العودة للصف</button><h2 class="text-xl font-black text-navy-800">🏆 تحدّي المراجعة الشاملة — ${gr ? esc(gr.name) : ''}</h2><div id="gradeQuizMount"></div></section>`;
+      main.innerHTML = `<section class="fade-in max-w-3xl mx-auto space-y-4"><button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">→ رجوع للصف</button><h2 class="text-xl font-black text-navy-800">🏆 اختبار مراجعة الصف — ${gr ? esc(gr.name) : ''}</h2><div id="gradeQuizMount"></div></section>`;
       document.getElementById('backBtn').addEventListener('click', () => goToUnits(state.stageId, state.gradeId));
       window.PDQuizzes.mountQuiz(document.getElementById('gradeQuizMount'), {
         quizKey: 'grade_' + state.gradeId,
@@ -2283,6 +2298,10 @@
 
   function bindStagesEvents() {
     document.querySelectorAll('.stage-card').forEach(b => b.addEventListener('click', () => goToGrades(b.dataset.stageId)));
+    document.querySelectorAll('.direct-grade-btn').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToUnits(b.dataset.directStage, b.dataset.directGrade);
+    }));
     const rnd = document.getElementById('randomChallengeBtn');
     if (rnd) rnd.addEventListener('click', startRandomChallenge);
     const hgb = document.getElementById('homeGamesHubBtn');
