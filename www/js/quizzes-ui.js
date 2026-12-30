@@ -392,6 +392,89 @@
               </div>`}
         </div>
 
+        ${window.PDLabs && typeof window.PDLabs.computeLabBadges === 'function' ? (() => {
+          const labBadges = window.PDLabs.computeLabBadges(db, progress);
+          const earnedLabBadges = labBadges.filter(b => b.unlocked).length;
+          const skill = window.PDLabs.getLabSkillInfo(progress);
+          const labRecords = progress.labRecords || {};
+          const doneIds = Array.from(new Set([...(progress.completedLabs || []), ...Object.keys(labRecords)]));
+          const doneItems = doneIds.map(id => {
+            const sc = (db.scientists || []).find(s => s.id === id);
+            const rec = labRecords[id] || null;
+            const exp = sc ? ((db.experiments || {})[sc.labId || sc.id] || {}) : {};
+            return sc ? { sc, rec, exp } : null;
+          }).filter(Boolean);
+
+          return `
+            <div class="bg-white rounded-3xl border-2 border-emerald-200 p-5 sm:p-6 space-y-5 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="text-lg font-black text-navy-800 flex items-center gap-2"><span>🧪</span> مهارات وشارات المعامل الافتراضية (${earnedLabBadges}/${labBadges.length})</h3>
+                  <p class="text-xs font-bold text-slate-500 mt-0.5">${skill.next}</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-3.5 py-1.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-xs font-black text-emerald-900">
+                    مستوى المهارة المعملية (${skill.level}/5): ${skill.title}
+                  </span>
+                  ${skill.avgAcc > 0 ? `<span class="px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-black text-amber-900 font-latin">متوسط الدقة: ${skill.avgAcc}%</span>` : ''}
+                </div>
+              </div>
+
+              <!-- 7 Virtual Lab Badges -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                ${labBadges.map(b => `
+                  <div class="game-card rounded-2xl border-2 p-3.5 text-center space-y-1.5 ${b.unlocked ? 'bg-emerald-50/80 border-[#10B981] shadow-sm pop-in' : 'bg-[#F6FAFD] border-slate-200 opacity-85'}">
+                    <div class="text-3xl ${b.unlocked ? '' : 'grayscale opacity-55'}">${b.icon}</div>
+                    <div class="text-xs font-black text-navy-800">${b.title}</div>
+                    <div class="text-[10px] text-slate-600 font-semibold leading-snug">${b.desc}</div>
+                    <div class="h-2 rounded-full bg-slate-200 overflow-hidden mt-1">
+                      <div class="h-full ${b.unlocked ? 'xp-bar-fill' : 'bg-[#0D9488]'}" style="width:${b.pct}%"></div>
+                    </div>
+                    <div class="text-[10px] font-black font-latin ${b.unlocked ? 'text-emerald-700' : 'text-slate-500'}">${Math.min(b.current, b.target)}/${b.target} ${b.unlocked ? '✓ مُحققة' : ''}</div>
+                  </div>`).join('')}
+              </div>
+
+              <!-- Completed Virtual Labs Log -->
+              <div class="space-y-2.5 pt-2">
+                <h4 class="text-sm sm:text-base font-black text-navy-800">🔬 سجل التجارب المعملية المكتملة (${doneItems.length} / ${db.scientists.length})</h4>
+                ${doneItems.length === 0
+                  ? `<div class="p-5 text-center text-xs sm:text-sm font-bold text-slate-500 bg-[#F6FAFD] border-2 border-dashed border-slate-200 rounded-2xl">لم تنفّذ أي معمل افتراضي بعد — افتح أي عالم واضغط «🧪 ادخل المعمل الافتراضي» لتجري التجربة بنفسك!</div>`
+                  : `<div class="overflow-x-auto">
+                      <table class="w-full text-right text-xs">
+                        <thead>
+                          <tr class="border-b-2 border-slate-200 text-slate-500">
+                            <th class="py-2 px-2">العالم والتجربة</th>
+                            <th class="py-2 px-2">دقة التنفيذ والفهم</th>
+                            <th class="py-2 px-2">المحاولات والأخطاء</th>
+                            <th class="py-2 px-2">التقييم العلمي</th>
+                            <th class="py-2 px-2">إعادة الدخول</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${doneItems.map(({ sc, rec, exp }) => `
+                            <tr class="border-b border-slate-100">
+                              <td class="py-2.5 px-2">
+                                <div class="font-black text-navy-800">${sc.nameAr}</div>
+                                <div class="text-[11px] text-slate-500 font-semibold">${exp.title || sc.famousExperiment || ''}</div>
+                              </td>
+                              <td class="py-2.5 px-2 font-latin font-black text-[#0D9488]">${rec ? `${rec.accuracyPct || 85}% (خطوات ${rec.stepsAccuracy || 90}%)` : 'مكتمل ✓'}</td>
+                              <td class="py-2.5 px-2 font-latin font-bold text-slate-700">${rec ? `${rec.attempts || 1} محاولة • ${rec.mistakes || 0} خطأ` : '1 محاولة'}</td>
+                              <td class="py-2.5 px-2">
+                                <span class="px-2.5 py-0.5 rounded-full ${rec && rec.flawless ? 'bg-emerald-100 text-emerald-900' : 'bg-sky-100 text-sky-900'} font-black">
+                                  ${rec ? (rec.flawless ? '🎯 بدون أخطاء • ' + (rec.masteryLevel || '') : (rec.masteryLevel || 'متقن')) : 'مكتمل ✅'}
+                                </span>
+                              </td>
+                              <td class="py-2.5 px-2">
+                                <button type="button" data-open-vlab="${sc.id}" class="open-vlab-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px]">🧪 ادخل المعمل</button>
+                              </td>
+                            </tr>`).join('')}
+                        </tbody>
+                      </table>
+                    </div>`}
+              </div>
+            </div>`;
+        })() : ''}
+
         ${window.PDJourney ? (() => {
           const badges = window.PDJourney.computeBadges(db, progress);
           const earnedCount = badges.filter(b => b.unlocked).length;

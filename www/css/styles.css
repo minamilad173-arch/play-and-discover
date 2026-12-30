@@ -395,3 +395,97 @@ body.demo-active {
     display: none !important;
   }
 }
+
+/* =========================================================
+   VIRTUAL SCIENCE LABORATORY WORKSTATION (v6.0)
+   Modern Scientific Lab • Drag & Drop + Touch • RTL Native
+   ========================================================= */
+.vlab-shell {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.08), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(245, 158, 11, 0.08), transparent 42%),
+    #FFFFFF;
+}
+
+.vlab-bench-bg {
+  background-color: #09192F;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 50% 30%, #112C4E 0%, #071426 90%);
+  background-size: 26px 26px, 26px 26px, 100% 100%;
+}
+
+.vlab-tool-card {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.vlab-tool-card:active {
+  cursor: grabbing;
+}
+.vlab-tool-card.selected-tool {
+  border-color: #F59E0B !important;
+  background: #FFFBEB !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32), 0 10px 22px -10px rgba(245, 158, 11, 0.5);
+  transform: translateY(-2px);
+}
+.vlab-tool-card.installed-tool {
+  border-color: #10B981 !important;
+  background: #ECFDF5 !important;
+  cursor: default;
+}
+
+.vlab-dropzone {
+  border: 2px dashed rgba(56, 189, 248, 0.55);
+  background: rgba(15, 41, 74, 0.65);
+  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.vlab-dropzone.ready-target {
+  border-color: #FBBF24;
+  background: rgba(245, 158, 11, 0.16);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+.vlab-dropzone.drag-over {
+  border-style: solid;
+  border-color: #34D399;
+  background: rgba(16, 185, 129, 0.25);
+  transform: scale(1.03);
+}
+.vlab-dropzone.zone-filled {
+  border-style: solid;
+  border-color: #10B981;
+  background: rgba(16, 185, 129, 0.20);
+}
+
+.vlab-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.05);
+  background: #0F294A;
+  color: #FFFFFF;
+  border: 2px solid #F59E0B;
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 16px 32px rgba(7, 21, 40, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vlab-phase-btn.active {
+  background: linear-gradient(135deg, #0F294A 0%, #0D9488 100%);
+  color: #FFFFFF;
+  border-color: #10B981;
+  box-shadow: 0 8px 18px -8px rgba(13, 148, 136, 0.55);
+}
+.vlab-phase-btn.done-phase {
+  border-color: #10B981;
+  background: #ECFDF5;
+  color: #065F46;
+}
+

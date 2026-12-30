@@ -382,19 +382,25 @@
               <p class="text-xs font-black text-[#FBBF24] mb-1">💡 معلومة سريعة قبل أن تبدأ:</p>
               <p class="text-sm sm:text-base font-extrabold leading-relaxed">«${esc(teaser)}»</p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <button type="button" data-journey-scene="challenge" class="journey-next-btn btn-3d btn-3d-gold glow-pulse px-5 py-3.5 rounded-2xl font-black text-sm sm:text-base">
-                🧩 العب اللغز واكسب نقاط
+            <div class="pt-1 space-y-2.5">
+              <button type="button" data-open-vlab="${esc(sci.id)}" class="open-vlab-btn btn-3d btn-3d-emerald glow-pulse w-full px-5 py-3.5 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg">
+                <span>🧪</span>
+                <span>ادخل المعمل الافتراضي – Enter Virtual Lab</span>
               </button>
-              <button type="button" data-journey-scene="discovery" class="journey-next-btn btn-3d btn-3d-emerald px-5 py-3.5 rounded-2xl font-black text-sm sm:text-base">
-                🎁 افتح أسرار وقصة العالم
-              </button>
-              <button type="button" data-journey-scene="meet" class="journey-next-btn btn-3d btn-3d-white px-5 py-3 rounded-2xl font-black text-xs sm:text-sm">
-                🎙️ اسمع العالم يتكلم بالصوت
-              </button>
-              <button type="button" data-journey-scene="lab" class="journey-next-btn btn-3d btn-3d-sky px-5 py-3 rounded-2xl font-black text-xs sm:text-sm">
-                🧪 جرّب التجربة بنفسك
-              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" data-journey-scene="challenge" class="journey-next-btn btn-3d btn-3d-gold px-5 py-3 rounded-2xl font-black text-xs sm:text-sm">
+                  🧩 العب اللغز واكسب نقاط
+                </button>
+                <button type="button" data-journey-scene="discovery" class="journey-next-btn btn-3d btn-3d-white px-5 py-3 rounded-2xl font-black text-xs sm:text-sm">
+                  🎁 افتح أسرار وقصة العالم
+                </button>
+                <button type="button" data-journey-scene="meet" class="journey-next-btn btn-3d btn-3d-white px-5 py-2.5 rounded-2xl font-black text-xs sm:text-sm">
+                  🎙️ اسمع العالم يتكلم بالصوت
+                </button>
+                <button type="button" data-journey-scene="lab" class="journey-next-btn btn-3d btn-3d-sky px-5 py-2.5 rounded-2xl font-black text-xs sm:text-sm">
+                  🔬 بطاقة وفيديو التجربة
+                </button>
+              </div>
             </div>
             ${unit ? `<p class="text-[11px] text-slate-300/90">📚 الدرس: ${esc(unit.title)} • ${unlocked ? '⭐ اكتشفته من قبل' : '🚀 مغامرة جديدة'}</p>` : ''}
           </div>

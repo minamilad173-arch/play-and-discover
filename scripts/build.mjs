@@ -22,6 +22,7 @@ const DATA_FILES = [
   'data/lessons.js',
   'data/scientists.js',
   'data/experiments.js',
+  'data/virtual_labs_data.js',
   'data/experiment_videos.js',
   'data/quizzes.js'
 ];
@@ -72,7 +73,7 @@ console.log('1) Syntax checking all JS & data modules...');
 for (const rel of [...DATA_FILES, ...JS_FILES, 'sw.js']) {
   execSync(`node --check "${path.join(ROOT, rel)}"`, { stdio: 'inherit' });
 }
-console.log('   All 18 JS modules passed syntax check.');
+console.log('   All 19 JS modules passed syntax check.');
 
 console.log('2) Compiling standalone offline Tailwind CSS...');
 execSync(

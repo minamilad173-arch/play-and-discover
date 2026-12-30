@@ -178,6 +178,108 @@
     return Math.min(100, Math.round(sciScore + labScore + masteryScore));
   }
 
+  function getScientistCompletionPct(sciId) {
+    if (!sciId) return 0;
+    let pct = 0;
+    if ((progress.unlockedIds || []).includes(sciId)) pct += 25;
+    const opened = (progress.openedStoryCards && Array.isArray(progress.openedStoryCards[sciId])) ? progress.openedStoryCards[sciId].length : 0;
+    pct += Math.min(25, Math.round((Math.min(5, opened) / 5) * 25));
+    if ((progress.completedLabs || []).includes(sciId)) pct += 30;
+    if ((progress.masteryBadges || []).includes(sciId)) pct += 20;
+    return Math.min(100, pct);
+  }
+
+  function recordVirtualLabCompletion(sciId, scorecard = null) {
+    const sci = getScientist(sciId);
+    if (!sci) return;
+    if (!Array.isArray(progress.completedLabs)) progress.completedLabs = [];
+    if (!progress.labRecords || typeof progress.labRecords !== 'object') progress.labRecords = {};
+
+    let earnedXp = 0;
+    const bonusLabels = [];
+
+    if (!progress.unlockedIds.includes(sciId)) {
+      progress.unlockedIds.push(sciId);
+    }
+
+    const isFirstLabDone = !progress.completedLabs.includes(sciId);
+    if (isFirstLabDone) {
+      progress.completedLabs.push(sciId);
+      earnedXp += 25;
+      bonusLabels.push('+25 XP إتمام المعمل');
+    }
+
+    const prev = progress.labRecords[sciId] || {};
+    const card = scorecard || {
+      completed: true,
+      accuracyPct: 90,
+      stepsAccuracy: 95,
+      observationOk: true,
+      conclusionOk: true,
+      quizScore: 3,
+      quizTotal: 3,
+      attempts: 1,
+      mistakes: 0,
+      flawless: true,
+      masteryLevel: 'عالم متمكّن 🏆',
+      completedAt: new Date().toLocaleDateString('ar-EG')
+    };
+
+    let flawlessBonusAwarded = Boolean(prev.flawlessBonusAwarded);
+    let evalBonusAwarded = Boolean(prev.evalBonusAwarded);
+
+    if (card.flawless && !flawlessBonusAwarded) {
+      earnedXp += 15;
+      flawlessBonusAwarded = true;
+      bonusLabels.push('+15 XP تنفيذ بدون أخطاء');
+    }
+    if (card.conclusionOk && (card.accuracyPct || 0) >= 85 && !evalBonusAwarded) {
+      earnedXp += 10;
+      evalBonusAwarded = true;
+      bonusLabels.push('+10 XP إتقان الاستنتاج والتقييم');
+    }
+
+    progress.labRecords[sciId] = {
+      completed: true,
+      accuracyPct: Math.max(prev.accuracyPct || 0, card.accuracyPct || 85),
+      stepsAccuracy: Math.max(prev.stepsAccuracy || 0, card.stepsAccuracy || 85),
+      observationOk: Boolean(prev.observationOk || card.observationOk),
+      conclusionOk: Boolean(prev.conclusionOk || card.conclusionOk),
+      quizScore: Math.max(prev.quizScore || 0, card.quizScore || 0),
+      quizTotal: card.quizTotal || prev.quizTotal || 3,
+      attempts: card.attempts || prev.attempts || 1,
+      mistakes: typeof card.mistakes === 'number' ? card.mistakes : (prev.mistakes || 0),
+      flawless: Boolean(prev.flawless || card.flawless),
+      masteryLevel: (card.accuracyPct || 0) >= (prev.accuracyPct || 0) ? (card.masteryLevel || 'باحث متقن ⭐') : (prev.masteryLevel || card.masteryLevel),
+      predictionChoice: card.predictionChoice != null ? card.predictionChoice : prev.predictionChoice,
+      flawlessBonusAwarded,
+      evalBonusAwarded,
+      completedAt: card.completedAt || new Date().toLocaleDateString('ar-EG')
+    };
+
+    if (earnedXp > 0) {
+      progress.points += earnedXp;
+      progress.history.unshift({
+        type: 'vlab',
+        sciId: sci.id,
+        name: `معمل ${sci.nameAr}`,
+        pts: earnedXp,
+        date: new Date().toLocaleDateString('ar-EG')
+      });
+      progress.history = progress.history.slice(0, 20);
+      av.sfxFanfare();
+      launchConfetti();
+      showToast(`🧪 أحسنت في معمل ${sci.nameAr}! (${bonusLabels.join(' • ')})`);
+    }
+
+    window.PDStorage.saveProgress(progress);
+    updateHud();
+    const badge = document.getElementById('labCompleteBadge');
+    if (badge) badge.classList.remove('hidden');
+    const studioPctEl = document.getElementById('vlabSciProgressPct');
+    if (studioPctEl) studioPctEl.textContent = `${getScientistCompletionPct(sciId)}%`;
+  }
+
   // --- Consistent Educational Illustration Avatar ---
   function renderAvatar(sci, sizeClass = 'w-full h-full', extraImgClass = '') {
     if (sci.image && sci.image.startsWith('data:image')) {
@@ -224,7 +326,7 @@
 
     document.querySelectorAll('#mobileBottomNav [data-mnav]').forEach(btn => {
       const target = btn.dataset.mnav;
-      const isHomeFamily = target === 'stages' && ['stages', 'grades', 'units', 'scientists', 'lesson', 'detail', 'search'].includes(state.view);
+      const isHomeFamily = target === 'stages' && ['stages', 'grades', 'units', 'scientists', 'lesson', 'detail', 'virtualLab', 'search'].includes(state.view);
       btn.classList.toggle('active', state.view === target || isHomeFamily);
     });
   }
@@ -391,6 +493,24 @@
     render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function goToVirtualLab(sciId) {
+    cleanupBeforeNav();
+    const sci = getScientist(sciId);
+    if (!sci) return;
+    av.sfxClick();
+    state.stageId = sci.stageId;
+    state.gradeId = sci.gradeId;
+    state.unitId = sci.unitId;
+    state.scientistId = sci.id;
+    state.sciScene = 'lab';
+    state.labSubTab = 'game';
+    progress.lastVisited = { type: 'vlab', id: sci.id, label: `المعمل الافتراضي: ${sci.nameAr}` };
+    window.PDStorage.saveProgress(progress);
+    state.view = 'virtualLab';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleScientistClick(sciId) {
     // Non-punitive 6-scene journey: always opens Scene 1 (Discovery Gate) where student starts Scene 2 Challenge or explores freely!
     goToDetail(sciId, 'gate');
@@ -533,6 +653,10 @@
         items.push({ label: les ? les.title : 'الدرس', active: true });
       }
       if (state.view === 'detail' && sc) items.push({ label: sc.nameAr, active: true });
+      if (state.view === 'virtualLab' && sc) {
+        items.push({ label: sc.nameAr, action: 'detail', active: false });
+        items.push({ label: '🧪 المعمل الافتراضي', active: true });
+      }
     }
     inner.innerHTML = items.map((it, i) => {
       const sep = i > 0 ? `<span class="text-slate-400 mx-0.5">‹</span>` : '';
@@ -545,6 +669,7 @@
       else if (act === 'grades') goToGrades(state.stageId);
       else if (act === 'units') goToUnits(state.stageId, state.gradeId);
       else if (act === 'scientists') goToScientists(state.stageId, state.gradeId, state.unitId);
+      else if (act === 'detail' && state.scientistId) goToDetail(state.scientistId, 'gate');
     }));
   }
 
@@ -1136,6 +1261,8 @@
     const unlocked = isUnlocked(sci.id);
     const fav = isFavorite(sci.id);
     const mastered = (progress.masteryBadges || []).includes(sci.id);
+    const labDone = (progress.completedLabs || []).includes(sci.id);
+    const sciPct = getScientistCompletionPct(sci.id);
     const dm = window.PDJourney ? window.PDJourney.domainInfo(sci.domain) : { icon: '🔬', label: sci.field };
     const firstClue = (sci.clues && sci.clues[0]) ? sci.clues[0] : `عالم بارز في ${sci.field}`;
 
@@ -1144,7 +1271,7 @@
         <div class="relative aspect-square bg-navy-900 overflow-hidden cursor-pointer open-sci-trigger" data-sci-id="${sci.id}">
           ${renderAvatar(sci, 'w-full h-full')}
           <span class="absolute top-3 right-3 text-[11px] font-extrabold ${unlocked ? 'bg-[#10B981] text-white' : 'bg-navy-900/85 text-amber-300 border border-amber-400/40'} px-2.5 py-1 rounded-full shadow-sm">
-            ${mastered ? '🎖️ متقن' : (unlocked ? '⭐ مكتشَف' : `${dm.icon} ${dm.label}`)}
+            ${mastered ? '🎖️ متقن' : (labDone ? '🧪 أنجزت المعمل' : (unlocked ? '⭐ مكتشَف' : `${dm.icon} ${dm.label}`))}
           </span>
           <button type="button" data-fav-sci="${sci.id}" title="حفظ في المفضلة" class="fav-card-btn absolute top-3 left-3 w-9 h-9 rounded-full bg-navy-900/75 text-base flex items-center justify-center hover:scale-110">
             ${fav ? '⭐' : '☆'}
@@ -1152,18 +1279,34 @@
           <span class="absolute bottom-3 left-3 text-[11px] font-bold bg-navy-900/85 text-white px-2.5 py-1 rounded-lg">${grade ? esc(grade.short) : esc(sci.years || '')}</span>
         </div>
         <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-black text-navy-800">${esc(sci.nameAr)}</h3>
-            <p class="text-xs font-bold text-[#0D9488] mb-1.5">${esc(sci.title)}</p>
-            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${esc(unlocked ? sci.whoAmI : firstClue)}</p>
+          <div class="space-y-2">
+            <div>
+              <h3 class="text-lg font-black text-navy-800">${esc(sci.nameAr)}</h3>
+              <p class="text-xs font-bold text-[#0D9488] mb-1">${esc(sci.title)}</p>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${esc(unlocked ? sci.whoAmI : firstClue)}</p>
+            </div>
+            <div class="space-y-1 pt-0.5">
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-500">
+                <span>نسبة تقدمك مع العالم</span>
+                <span class="font-latin text-[#0D9488]">${sciPct}%</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-[#10B981] to-[#0D9488] rounded-full transition-all" style="width:${sciPct}%"></div>
+              </div>
+            </div>
           </div>
           <div class="space-y-2">
-            <button type="button" data-sci-id="${sci.id}" class="open-sci-trigger btn-3d ${unlocked ? 'btn-3d-navy' : 'btn-3d-emerald'} w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-black">
+            <button type="button" data-sci-id="${sci.id}" class="open-sci-trigger btn-3d ${unlocked ? 'btn-3d-navy' : 'btn-3d-emerald'} w-full py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-black">
               ${unlocked ? '🚀 افتح مغامرة العالم ←' : '🚀 ابدأ مغامرة العالم ←'}
             </button>
-            <button type="button" data-replay-sci="${sci.id}" class="replay-sci-btn w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-navy-800 text-xs font-extrabold">
-              🧩 العب اللغز مباشرةً
-            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-open-vlab="${sci.id}" class="open-vlab-btn py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 text-[11px] font-black">
+                🧪 المعمل الافتراضي
+              </button>
+              <button type="button" data-replay-sci="${sci.id}" class="replay-sci-btn py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-navy-800 text-[11px] font-extrabold">
+                🧩 العب اللغز
+              </button>
+            </div>
           </div>
         </div>
       </article>`;
@@ -1701,14 +1844,20 @@
             </div>
           </div>
 
-          <!-- Experiment Pedagogical Card -->
-          <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Experiment Pedagogical Card + Prominent Enter Virtual Lab CTA -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span class="text-xs font-extrabold text-[#0D9488]">🔬 التجربة العلمية المرتبطة بالعالم</span>
                 <h3 class="text-lg sm:text-xl font-black text-navy-800">${esc(expCfg.title)}</h3>
               </div>
-              <span id="labCompleteBadge" class="${labDone ? '' : 'hidden'} px-3 py-1.5 rounded-full bg-[#F59E0B] text-navy-900 text-xs font-black">🏆 تجربة مكتملة (+15 نقطة)</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="labCompleteBadge" class="${labDone ? '' : 'hidden'} px-3 py-1.5 rounded-full bg-[#F59E0B] text-navy-900 text-xs font-black">🏆 تجربة مكتملة (+25 XP)</span>
+                <button type="button" id="enterVirtualLabHeroBtn" data-open-vlab="${esc(sci.id)}" class="open-vlab-btn btn-3d btn-3d-emerald glow-pulse px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 shadow-md">
+                  <span>🧪</span>
+                  <span>ادخل المعمل الافتراضي – Enter Virtual Lab</span>
+                </button>
+              </div>
             </div>
             <p class="text-xs sm:text-sm text-slate-700 font-semibold">${esc(sci.famousExperiment || expCfg.goal)}</p>
 
@@ -1732,9 +1881,12 @@
           <div class="glass-card rounded-3xl border-2 border-emerald-200 overflow-hidden">
             <div class="bg-gradient-to-l from-[#10B981] via-[#0D9488] to-[#0F294A] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs sm:text-sm font-black">🧪 ${esc(expCfg.goal)}</div>
-              <div class="flex bg-black/25 p-1 rounded-xl gap-1 text-xs font-extrabold">
-                <button type="button" data-lab-tab="game" class="lab-tab-btn px-3 py-1.5 rounded-lg ${state.labSubTab === 'game' ? 'bg-[#F59E0B] text-navy-900' : 'text-white/85'}">🎮 المحاكاة التفاعلية</button>
-                <button type="button" data-lab-tab="video" class="lab-tab-btn px-3 py-1.5 rounded-lg ${state.labSubTab === 'video' ? 'bg-white text-navy-900' : 'text-white/85'}">🎬 فيديو المعلم ${hasExpVideo ? '✓' : ''}</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" data-open-vlab="${esc(sci.id)}" class="open-vlab-btn px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-black">🖥️ وضع المعمل الكامل</button>
+                <div class="flex bg-black/25 p-1 rounded-xl gap-1 text-xs font-extrabold">
+                  <button type="button" data-lab-tab="game" class="lab-tab-btn px-3 py-1.5 rounded-lg ${state.labSubTab === 'game' ? 'bg-[#F59E0B] text-navy-900' : 'text-white/85'}">🎮 المحاكاة التفاعلية</button>
+                  <button type="button" data-lab-tab="video" class="lab-tab-btn px-3 py-1.5 rounded-lg ${state.labSubTab === 'video' ? 'bg-white text-navy-900' : 'text-white/85'}">🎬 فيديو المعلم ${hasExpVideo ? '✓' : ''}</button>
+                </div>
               </div>
             </div>
             ${state.labSubTab === 'video' ? `
@@ -1750,7 +1902,7 @@
                     <button type="button" data-lab-tab="game" class="lab-tab-btn btn-3d btn-3d-emerald px-5 py-2 rounded-xl text-xs font-black">🎮 العودة للمحاكاة التفاعلية</button>
                   </div>`}
               </div>
-            ` : `<div id="interactiveLabRoot" class="p-5 bg-[#F6FAFD]"></div>`}
+            ` : `<div id="interactiveLabRoot" class="p-3 sm:p-5 bg-[#F6FAFD]"></div>`}
           </div>
 
           <!-- Verified YouTube Experiment Videos Section (youtube-nocookie.com, 16:9, no autoplay) -->
@@ -1771,6 +1923,8 @@
         </div>`;
     }
 
+    const sciPct = getScientistCompletionPct(sci.id);
+
     return `
       <section class="fade-in space-y-5">
         <!-- Top Action Bar -->
@@ -1779,12 +1933,16 @@
             <span>→</span> رجوع إلى ${unit ? esc(unit.title.split(':')[0]) : 'الوحدة'}
           </button>
           <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-open-vlab="${esc(sci.id)}" class="open-vlab-btn btn-3d btn-3d-emerald px-3.5 py-2 rounded-xl text-xs font-black">
+              🧪 ادخل المعمل الافتراضي
+            </button>
             <button id="toggleFavDetailBtn" type="button" class="px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold ${fav ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-700'}">
               ${fav ? '⭐ في المفضلة' : '☆ أضف للمفضلة'}
             </button>
             <button type="button" data-journey-scene="quiz" class="journey-next-btn px-3.5 py-2 rounded-xl ${state.sciScene === 'quiz' ? 'bg-navy-800 text-white' : 'btn-3d btn-3d-gold'} text-xs font-black">
               📝 اختبار سريع
             </button>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#0D9488] text-xs font-black font-latin" title="نسبة تقدمك مع هذا العالم">تقدّم ${sciPct}%</span>
             ${mastered ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black">🎖️ متقن</span>` : ''}
             <span class="text-xs font-bold px-3 py-1.5 rounded-full border ${stage ? stage.badgeColor : ''}">${grade ? esc(grade.name) : ''}</span>
           </div>
@@ -1817,6 +1975,105 @@
               : `<span></span>`}
           </div>` : ''}
       </section>`;
+  }
+
+  // =========================================================
+  // DEDICATED FULL-SCREEN VIRTUAL SCIENCE LABORATORY STUDIO
+  // =========================================================
+  function renderVirtualLabStudioView() {
+    const sci = getScientist(state.scientistId);
+    if (!sci) return renderStagesView();
+    const grade = getGrade(sci.stageId, sci.gradeId);
+    const unit = getUnit(sci.stageId, sci.gradeId, sci.unitId);
+    const expCfg = (db.experiments || {})[sci.labId || sci.id] || (db.experiments || {}).needs_review || (db.experiments || {}).none;
+    const sciPct = getScientistCompletionPct(sci.id);
+    const skill = (window.PDLabs && window.PDLabs.getLabSkillInfo) ? window.PDLabs.getLabSkillInfo(progress) : { title: 'عالم معمل 🚀', level: 1 };
+    const dm = window.PDJourney ? window.PDJourney.domainInfo(sci.domain) : { icon: '🔬', label: sci.field };
+
+    return `
+      <section class="fade-in space-y-4">
+        <!-- Studio Top Navigation & Skill Bar -->
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="vlabBackToSciBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">
+              <span>→</span> صفحة العالم (${esc(sci.nameAr)})
+            </button>
+            <button id="vlabBackToUnitBtn" type="button" class="px-3 py-2 rounded-xl bg-[#F6FAFD] hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">
+              📚 ${unit ? esc(unit.title.split(':')[0]) : 'الوحدة الدراسية'}
+            </button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-black">
+              ${dm.icon} ${esc(skill.title)}
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-black">
+              تقدمك مع ${esc(sci.nameAr)}: <strong id="vlabSciProgressPct" class="font-latin">${sciPct}%</strong>
+            </span>
+            <button id="vlabOpenQuizBtn" type="button" class="btn-3d btn-3d-gold px-3.5 py-1.5 rounded-xl text-xs font-black">📝 اختبار العالم</button>
+            <button id="vlabOpenBadgesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-black">🏆 شارات المعامل</button>
+          </div>
+        </div>
+
+        <!-- Safety & Curriculum Strip -->
+        <div class="bg-amber-50/90 border-2 border-[#F59E0B] rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <span class="text-xl shrink-0">🛡️</span>
+            <p class="text-xs text-amber-950 font-bold leading-relaxed">
+              <strong>تذكير بسلامة الطالب:</strong> أنت الآن داخل معمل علوم افتراضي آمن 100% — نفّذ الخطوات بنفسك ولا تُجرِ التجارب الخطرة منزليًا دون إشراف معلمك.
+            </p>
+          </div>
+          ${grade ? `<span class="text-[11px] font-black bg-white border border-amber-300 text-navy-800 px-3 py-1 rounded-full shrink-0">📍 ${esc(grade.name)}</span>` : ''}
+        </div>
+
+        <!-- Main Dedicated Virtual Laboratory Mount -->
+        <div id="virtualLabStudioRoot"></div>
+
+        <!-- Optional Curriculum Reference & Verified Experiment Videos Accordion -->
+        <details class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm">
+          <summary class="cursor-pointer text-xs sm:text-sm font-black text-navy-800 flex items-center justify-between">
+            <span>📖 مرجع التجربة في المنهج المصري وفيديوهات الشرح الموثّقة (${esc(expCfg.title)})</span>
+            <span class="text-xs font-bold text-[#0D9488]">اضغط للعرض / الإخفاء ▾</span>
+          </summary>
+          <div class="pt-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-2xl bg-[#F6FAFD] border border-slate-200 space-y-1.5">
+                <div class="font-black text-navy-800">🧰 أدوات ومواد التجربة</div>
+                <ul class="space-y-1 text-slate-700">${(expCfg.tools || []).map(t => `<li>• ${esc(t)}</li>`).join('')}</ul>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+                <div class="font-black text-emerald-900">📚 الارتباط بالمنهج المصري</div>
+                <p class="text-slate-700 leading-relaxed font-semibold">${esc(sci.curriculum || expCfg.goal)}</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+                <div class="font-black text-amber-900">💡 الخلاصة العلمية</div>
+                <p class="text-slate-700 leading-relaxed font-semibold">${esc(expCfg.explanation || expCfg.goal)}</p>
+              </div>
+            </div>
+            ${window.PDExpVideos ? window.PDExpVideos.renderStudentExpVideosSection(db, sci) : ''}
+          </div>
+        </details>
+      </section>`;
+  }
+
+  function bindVirtualLabStudioEvents() {
+    const sci = getScientist(state.scientistId);
+    if (!sci) return;
+    const backSci = document.getElementById('vlabBackToSciBtn');
+    if (backSci) backSci.addEventListener('click', () => goToDetail(sci.id, 'gate'));
+    const backUnit = document.getElementById('vlabBackToUnitBtn');
+    if (backUnit) backUnit.addEventListener('click', () => goToScientists(sci.stageId, sci.gradeId, sci.unitId));
+    const openQuiz = document.getElementById('vlabOpenQuizBtn');
+    if (openQuiz) openQuiz.addEventListener('click', () => goToDetail(sci.id, 'quiz'));
+    const openBadges = document.getElementById('vlabOpenBadgesBtn');
+    if (openBadges) openBadges.addEventListener('click', goToAssessments);
+
+    if (window.PDExpVideos) window.PDExpVideos.bindStudentExpVideosEvents(db, sci, render);
+    const expCfg = (db.experiments || {})[sci.labId || sci.id] || (db.experiments || {}).needs_review || (db.experiments || {}).none;
+    window.PDLabs.mountInteractiveLab(document.getElementById('virtualLabStudioRoot'), sci, expCfg, {
+      showToast,
+      savedRecord: (progress.labRecords || {})[sci.id] || null,
+      onComplete: (id, card) => recordVirtualLabCompletion(id, card)
+    });
   }
 
   function updateAudioUi() {
@@ -2052,9 +2309,10 @@
 
     const labKeys = Object.keys(db.experiments || {});
     fLab.innerHTML = `
+      <option value="needs_review" ${initLabId === 'needs_review' ? 'selected' : ''}>⚠️ التجربة تحتاج إلى مراجعة علمية وتوثيق منهجي</option>
       <option value="none" ${initLabId === 'none' ? 'selected' : ''}>🚫 ترك التجربة التفاعلية غير متاحة مؤقتًا</option>
       <option value="generic_observation" ${initLabId === 'generic_observation' ? 'selected' : ''}>🧪 معمل الملاحظة وتسجيل الفرضيات (قالب عام)</option>
-      ${labKeys.filter(k => k !== 'none' && k !== 'generic_observation').map(k => `
+      ${labKeys.filter(k => k !== 'none' && k !== 'needs_review' && k !== 'generic_observation').map(k => `
         <option value="${k}" ${initLabId === k ? 'selected' : ''}>🔬 ${esc(db.experiments[k].title)}</option>
       `).join('')}
     `;
@@ -2224,9 +2482,13 @@
     } else if (state.view === 'detail') {
       main.innerHTML = renderDetailView();
       bindDetailEvents();
+    } else if (state.view === 'virtualLab') {
+      main.innerHTML = renderVirtualLabStudioView();
+      bindVirtualLabStudioEvents();
     } else if (state.view === 'assessments') {
       main.innerHTML = window.PDQuizzes.renderAssessmentsDashboard(db, progress);
       document.getElementById('backBtn').addEventListener('click', goToStages);
+      document.querySelectorAll('.open-vlab-btn').forEach(b => b.addEventListener('click', () => goToVirtualLab(b.dataset.openVlab)));
     } else if (state.view === 'unitQuiz') {
       const un = getUnit(state.stageId, state.gradeId, state.unitId);
       main.innerHTML = `<section class="fade-in max-w-3xl mx-auto space-y-4"><button id="backBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-navy-800 text-xs sm:text-sm font-black shadow-sm">→ رجوع للوحدة</button><h2 class="text-xl font-black text-navy-800">📝 اختبار الوحدة: ${un ? esc(un.title) : ''}</h2><div id="unitQuizMount"></div></section>`;
@@ -2330,6 +2592,7 @@
     if (cont && progress.lastVisited) {
       cont.addEventListener('click', () => {
         if (progress.lastVisited.type === 'lesson') goToLesson(progress.lastVisited.id);
+        else if (progress.lastVisited.type === 'vlab') goToVirtualLab(progress.lastVisited.id);
         else goToDetail(progress.lastVisited.id, 'gate');
       });
     }
@@ -2357,6 +2620,7 @@
 
   function bindCardActions() {
     document.querySelectorAll('.open-sci-trigger').forEach(el => el.addEventListener('click', () => handleScientistClick(el.dataset.sciId)));
+    document.querySelectorAll('.open-vlab-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); goToVirtualLab(b.dataset.openVlab); }));
     document.querySelectorAll('.replay-sci-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); startChallenge(b.dataset.replaySci); }));
     document.querySelectorAll('.fav-card-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toggleFavorite(b.dataset.favSci); }));
   }
@@ -2402,6 +2666,7 @@
     if (backBtn) backBtn.addEventListener('click', () => goToScientists(state.stageId, state.gradeId, state.unitId));
     const favBtn = document.getElementById('toggleFavDetailBtn');
     if (favBtn) favBtn.addEventListener('click', () => toggleFavorite(sci.id));
+    document.querySelectorAll('.open-vlab-btn').forEach(b => b.addEventListener('click', () => goToVirtualLab(b.dataset.openVlab || sci.id)));
 
     // 6-Scene Stepper + Next/Prev Navigation
     document.querySelectorAll('.journey-step-btn, .journey-next-btn').forEach(b => b.addEventListener('click', () => {
@@ -2569,20 +2834,11 @@
         av.sfxClick(); window.PDLabs.stopLabAnim(); state.labSubTab = b.dataset.labTab; render();
       }));
       if (state.labSubTab === 'game') {
-        const expCfg = (db.experiments || {})[sci.labId || sci.id] || (db.experiments || {}).none;
+        const expCfg = (db.experiments || {})[sci.labId || sci.id] || (db.experiments || {}).needs_review || (db.experiments || {}).none;
         window.PDLabs.mountInteractiveLab(document.getElementById('interactiveLabRoot'), sci, expCfg, {
           showToast,
-          onComplete: (id) => {
-            if (!progress.completedLabs.includes(id)) {
-              progress.completedLabs.push(id);
-              progress.points += 15;
-              window.PDStorage.saveProgress(progress);
-              updateHud(); av.sfxFanfare(); launchConfetti();
-              showToast('🧪 رائع! أكملت التجربة التفاعلية وحصلت على +15 نقطة!');
-              const badge = document.getElementById('labCompleteBadge');
-              if (badge) badge.classList.remove('hidden');
-            }
-          }
+          savedRecord: (progress.labRecords || {})[sci.id] || null,
+          onComplete: (id, card) => recordVirtualLabCompletion(id, card)
         });
       } else if (sci.hasLocalExpVideo && !sci.expVideoUrl) {
         window.PDStorage.getMediaUrl('exp_' + sci.id).then(url => {

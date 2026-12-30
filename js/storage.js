@@ -74,6 +74,7 @@
       points: 0,
       unlockedIds: [],
       completedLabs: [],
+      labRecords: {}, // { [sciId]: { completed, accuracyPct, stepsAccuracy, observationOk, conclusionOk, quizScore, quizTotal, attempts, mistakes, flawless, masteryLevel, completedAt } }
       favorites: [],
       notes: {}, // { [sciId]: "personal note" }
       openedStoryCards: {}, // { [sciId]: [0, 1, 2, ...] }
@@ -100,7 +101,14 @@
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.stages) && Array.isArray(parsed.scientists)) {
           if (!Array.isArray(parsed.lessons)) parsed.lessons = clone(window.PD_LESSONS || []);
-          if (!parsed.experiments) parsed.experiments = clone(window.PD_EXPERIMENTS || {});
+          const defExps = clone(window.PD_EXPERIMENTS || {});
+          if (!parsed.experiments || typeof parsed.experiments !== 'object') {
+            parsed.experiments = defExps;
+          } else {
+            Object.keys(defExps).forEach((k) => {
+              parsed.experiments[k] = Object.assign({}, parsed.experiments[k] || {}, defExps[k]);
+            });
+          }
           if (!Array.isArray(parsed.experiment_videos) || parsed.experiment_videos.length === 0) parsed.experiment_videos = clone(window.PD_EXPERIMENT_VIDEOS || []);
           if (!parsed.quizzes) parsed.quizzes = clone(window.PD_QUIZZES || { byScientist: {}, byUnitExtra: {} });
           if (!Array.isArray(parsed.media_assets)) parsed.media_assets = [];
@@ -150,6 +158,7 @@
           onboarded: Boolean(p.onboarded),
           unlockedIds: Array.isArray(p.unlockedIds) ? p.unlockedIds : [],
           completedLabs: Array.isArray(p.completedLabs) ? p.completedLabs : [],
+          labRecords: p.labRecords && typeof p.labRecords === 'object' ? p.labRecords : {},
           favorites: Array.isArray(p.favorites) ? p.favorites : [],
           notes: p.notes && typeof p.notes === 'object' ? p.notes : {},
           openedStoryCards: p.openedStoryCards && typeof p.openedStoryCards === 'object' ? p.openedStoryCards : {},

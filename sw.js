@@ -3,7 +3,7 @@
 // Network-first when online (instant updates, zero stale JS/HTML)
 // with full offline cache fallback for Capacitor & offline browsers.
 // =========================================================
-const CACHE_NAME = 'play-discover-v5.2.0';
+const CACHE_NAME = 'play-discover-v6.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   './data/lessons.js',
   './data/scientists.js',
   './data/experiments.js',
+  './data/virtual_labs_data.js',
   './data/experiment_videos.js',
   './data/quizzes.js',
   './js/storage.js',
